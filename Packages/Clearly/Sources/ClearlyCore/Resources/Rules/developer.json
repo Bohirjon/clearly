@@ -126,11 +126,11 @@
         "~/.cache/puppeteer",
         "~/Library/Caches/ms-playwright"
       ],
-      "safety": "safe",
+      "safety": "review",
       "regrowth": "redownloads",
       "action": "delete",
       "explanation": "Browsers that testing tools download for automated tests.",
-      "ifDeleted": "The tools download the browsers again the next time you run tests.",
+      "ifDeleted": "Your browser tests stop working until you download the browsers again with npx playwright install or npx puppeteer browsers install.",
       "references": [
         "https://pptr.dev/guides/configuration",
         "https://playwright.dev/docs/browsers"

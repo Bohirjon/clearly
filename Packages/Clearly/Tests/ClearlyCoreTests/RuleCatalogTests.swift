@@ -136,6 +136,15 @@ private func problems(_ data: Data) -> [RuleProblem] { problems([("t.json", data
     #expect(!RuleCatalog.bundledFiles().isEmpty)
   }
 
+  // Neither tool downloads its browsers back on its own
+  @Test func testBrowsersAreReviewAndNameTheReinstall() throws {
+    let rule = try #require(
+      RuleCatalog.bundled().rules.first { $0.id == "browsers.puppeteer-playwright" })
+    #expect(rule.safety == .review)
+    #expect(rule.ifDeleted.contains("npx playwright install"))
+    #expect(rule.ifDeleted.contains("npx puppeteer browsers install"))
+  }
+
   @Test func jetBrainsRuleNeverReachesLocalHistory() throws {
     let rule = try #require(RuleCatalog.bundled().rules.first { $0.id == "jetbrains.caches" })
     let home = try TempHome()
