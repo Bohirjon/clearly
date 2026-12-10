@@ -145,6 +145,24 @@ import Testing
     #expect(try DiskSpace.freeBytes(at: URL(fileURLWithPath: "/")) > 0)
   }
 
+  // Same URL twice must not return a cached value
+  @Test func freeBytesSeesNewFileOnSameURL() throws {
+    let home = try TempHome()
+    let before = try DiskSpace.freeBytes(at: home.url)
+    let file = home.url.appendingPathComponent("blob")
+    FileManager.default.createFile(atPath: file.path, contents: nil)
+    let handle = try FileHandle(forWritingTo: file)
+    var chunk = Data(count: 16 << 20)
+    for _ in 0..<16 {
+      chunk.withUnsafeMutableBytes { arc4random_buf($0.baseAddress, $0.count) }
+      try handle.write(contentsOf: chunk)
+    }
+    try handle.synchronize()
+    try handle.close()
+    let after = try DiskSpace.freeBytes(at: home.url)
+    #expect(before - after > 128 << 20)
+  }
+
   @Test func fullDiskAccessFalseWithoutTCC() throws {
     let home = try TempHome()
     withExtendedLifetime(home) { #expect(!FullDiskAccess.isGranted(home: home.url)) }
