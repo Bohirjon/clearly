@@ -15,7 +15,11 @@ struct RuleEvaluator {
       let cutoff = ctx.now.addingTimeInterval(-Double(rule.minAgeDays) * 86400)
       matches = matches.filter { (modified($0).map { $0 <= cutoff }) ?? false }
     }
-    let measured = matches.map(ctx.measure)
+    var measured: [MeasuredPath] = []
+    for url in matches {
+      if Task.isCancelled { return [] }
+      measured.append(ctx.measure(url))
+    }
     switch rule.granularity {
     case .whole:
       return finding(rule, id: rule.id, title: rule.localizedTitle, paths: measured, ctx)

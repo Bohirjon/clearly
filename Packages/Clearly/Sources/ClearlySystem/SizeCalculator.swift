@@ -31,7 +31,8 @@ public struct SizeCalculator: Sendable {
     var more = true
     while more {
       autoreleasepool {
-        guard let item = enumerator?.nextObject() as? URL else {
+        // Cancelled: result is discarded
+        guard !Task.isCancelled, let item = enumerator?.nextObject() as? URL else {
           more = false
           return
         }

@@ -5,6 +5,19 @@ import Testing
 @testable import ClearlySystem
 
 struct SizeCalculatorTests {
+  @Test func cancelledWalkStopsEarly() async throws {
+    let home = try TempHome()
+    defer { withExtendedLifetime(home) {} }
+    for i in 0..<200 { try home.file("d/f\(i).bin", bytes: 8_000) }
+    let url = home.url
+    let task = Task {
+      while !Task.isCancelled { await Task.yield() }
+      return SizeCalculator().measure(url)
+    }
+    task.cancel()
+    #expect(await task.value.bytes < 200 * 8_000 / 2)
+  }
+
   @Test func sumsFilesRecursively() throws {
     let home = try TempHome()
     defer { withExtendedLifetime(home) {} }

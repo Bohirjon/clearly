@@ -28,6 +28,21 @@ struct RuleEvaluatorTests {
       [.modificationDate: Date().addingTimeInterval(-days * 86400)], ofItemAtPath: url.path)
   }
 
+  @Test func cancelledEvaluationFindsNothing() async throws {
+    let home = try TempHome()
+    try home.file("c/a/f", bytes: 100_000)
+    try home.file("c/b/f", bytes: 100_000)
+    let ctx = context(home)
+    let r = rule(["~/c/*"], granularity: .each)
+    let task = Task {
+      while !Task.isCancelled { await Task.yield() }
+      return RuleEvaluator().evaluate(r, in: ctx)
+    }
+    task.cancel()
+    let found = await task.value
+    withExtendedLifetime(home) { #expect(found.isEmpty) }
+  }
+
   @Test func wholeRuleSumsMatches() throws {
     let home = try TempHome()
     try home.file("c/a/f", bytes: 100_000)

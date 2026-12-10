@@ -83,6 +83,29 @@ struct ScannerTests {
       paths: [MeasuredPath(url: url, bytes: 100, partial: false)], isInfoOnly: info)
   }
 
+  @Test func cancelledConsumerEndsStreamWithoutFindings() async throws {
+    let home = try TempHome()
+    for i in 0..<50 { try home.file("Library/Caches/Google/Chrome/f\(i)", bytes: 10_000) }
+    let s = try scanner(home, [chrome])
+    let task = Task {
+      while !Task.isCancelled { await Task.yield() }
+      return await events(s)
+    }
+    task.cancel()
+    let found = findings(await task.value)
+    withExtendedLifetime(home) { #expect(found.isEmpty) }
+  }
+
+  @Test func uncancelledScanStillFinishes() async throws {
+    let home = try TempHome()
+    try home.file("Library/Caches/Google/Chrome/f", bytes: 10_000)
+    let all = await events(try scanner(home, [chrome]))
+    withExtendedLifetime(home) {
+      #expect(findings(all).count == 1)
+      if case .finished = all.last {} else { Issue.record("no .finished") }
+    }
+  }
+
   @Test func specificRuleBeatsCatchAll() async throws {
     let home = try TempHome()
     try home.file("Library/Caches/JetBrains/IntelliJIdea2024.1/caches/f", bytes: 1000)

@@ -59,7 +59,7 @@ public struct Scanner: Sendable {
       await withTaskGroup(of: (Int, [Finding]).self) { group in
         for i in units.indices where units[i].phase == phase {
           let unit = units[i]
-          group.addTask { (i, await unit.run(context)) }
+          group.addTask { Task.isCancelled ? (i, []) : (i, await unit.run(context)) }
         }
         for await (i, found) in group {
           pending.remove(i)
