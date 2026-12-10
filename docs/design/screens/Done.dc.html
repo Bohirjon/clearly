@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clearly — Done</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.light{--win:#F5F5F7;--winClear:rgba(245,245,247,0);--card:#FFFFFF;--fill2:#F3F3F6;--line:#E6E6EA;--line2:#D1D1D6;--text:#1D1D1F;--text2:#6C6C70;--accent:#007AFF;--accentInk:#0060DF;--accentSoft:#E5EFFD;--tint:#0066D6;--safeBg:#E3F3E7;--safeFg:#1A6A32;--revBg:#FBEBD2;--revFg:#874D00;--keepBg:#ECECEF;--keepFg:#545458;--track:#E3E3E8;--used:#AEAEB2;--glassBg:rgba(255,255,255,.6);--glassBlur:blur(18px) saturate(190%);--glassEdge:inset 0 1px 0.5px rgba(255,255,255,.95),inset 0 -0.5px 0.5px rgba(255,255,255,.5),0 0 0 0.5px rgba(0,0,0,.11),0 6px 18px rgba(0,0,0,.09);--tintEdge:inset 0 1px 0.5px rgba(255,255,255,.45),0 0 0 0.5px rgba(0,50,120,.35),0 4px 12px rgba(0,102,214,.28);--bordered:rgba(0,0,0,.065);--sheetBg:rgba(250,250,252,.8);--sheetEdge:inset 0 1px 0.5px rgba(255,255,255,.95),0 0 0 0.5px rgba(0,0,0,.14),0 24px 60px rgba(0,0,0,.25);color-scheme:light}
+.dark{--win:#161618;--winClear:rgba(22,22,24,0);--card:#232326;--fill2:#2C2C30;--line:#333337;--line2:#48484C;--text:#F2F2F7;--text2:#A8A8AE;--accent:#0A84FF;--accentInk:#5AA9FF;--accentSoft:#15304F;--tint:#0A6CD6;--safeBg:#1B3A25;--safeFg:#8FE0A6;--revBg:#3E2E13;--revFg:#F6C070;--keepBg:#3A3A3D;--keepFg:#C9C9CE;--track:#3A3A3D;--used:#636366;--glassBg:rgba(60,60,66,.5);--glassBlur:blur(18px) saturate(170%);--glassEdge:inset 0 1px 0.5px rgba(255,255,255,.2),inset 0 -0.5px 0.5px rgba(255,255,255,.06),0 0 0 0.5px rgba(0,0,0,.6),0 8px 22px rgba(0,0,0,.45);--tintEdge:inset 0 1px 0.5px rgba(255,255,255,.3),0 0 0 0.5px rgba(0,0,0,.5),0 4px 14px rgba(10,108,214,.4);--bordered:rgba(255,255,255,.12);--sheetBg:rgba(38,38,42,.8);--sheetEdge:inset 0 1px 0.5px rgba(255,255,255,.16),0 0 0 0.5px rgba(0,0,0,.6),0 24px 60px rgba(0,0,0,.5);color-scheme:dark}
+.light.rt{--glassBg:#F7F7F9;--glassBlur:none;--glassEdge:0 0 0 1px #C7C7CC,0 4px 12px rgba(0,0,0,.08);--sheetBg:#F7F7F9;--winClear:#F5F5F7}
+.dark.rt{--glassBg:#2C2C30;--glassBlur:none;--glassEdge:0 0 0 1px #48484C,0 6px 16px rgba(0,0,0,.4);--sheetBg:#2C2C30;--winClear:#161618}
+.light.hc{--line:#8E8E93;--line2:#6C6C70;--text2:#3A3A3C;--used:#6C6C70;--tint:#0050B3;--accentInk:#0050B3;--glassEdge:0 0 0 1.5px #1D1D1F,0 4px 12px rgba(0,0,0,.1)}
+.dark.hc{--line:#8E8E93;--line2:#AEAEB2;--text2:#D1D1D6;--used:#AEAEB2;--glassEdge:0 0 0 1.5px #F2F2F7,0 6px 16px rgba(0,0,0,.4)}
+a{color:var(--accentInk)}a:hover{color:var(--accent)}
+@container (max-width: 800px){.rg-col{display:none!important}.rg-line{display:flex!important}}
+</style>
+</helmet>
+<div class="light" style="position: relative; container-type: inline-size; width: 100%; height: 640px; box-sizing: border-box; background: var(--win); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Helvetica Neue', sans-serif; font-size: 13px; -webkit-font-smoothing: antialiased; border-radius: 20px; overflow: hidden; border: 1px solid var(--line2)">
+<div style="position: absolute; inset: 0; overflow: auto; box-sizing: border-box; padding: 66px max(20px, calc((100% - 1000px) / 2)) 96px; display: flex; flex-direction: column; gap: 12px">
+<div style="flex: none; display: flex; align-items: center; gap: 14px; padding: 6px 4px 2px">
+<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: var(--tint)"><path d="M12 3.5a8.5 8.5 0 1 0 .01 0z M8 12.3l2.8 2.8L16.2 9.6"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 3px">
+<h2 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">Freed about 117 GB</h2>
+<p style="margin: 0; color: var(--text2)">7 of 9 items cleaned. Macintosh HD now has 128 GB free.</p>
+</div>
+</div>
+<section aria-label="Disk usage" style="flex: none; display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 0.5px var(--line)">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: var(--text2)"><path d="M3.5 8.5h17v8h-17z M3.5 8.5l2.5-3.5h12l2.5 3.5 M7 12.5h.01 M11 12.5h6"></path></svg>
+<div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 7px">
+<div style="display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap"><span style="font-weight: 600">Macintosh HD</span><span style="color: var(--text2); font-size: 12px">288 GB used · 128 GB free</span></div>
+<div role="img" aria-label="288 GB used · 128 GB free" style="display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: var(--track)"><span style="width: 69.2%; background: var(--used)"></span></div>
+</div>
+</section>
+<section style="flex: none; display: flex; align-items: center; gap: 14px; padding: 14px 12px 14px 18px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 0.5px var(--line)">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: var(--text2)"><path d="M5 7h14 M9.5 7V5h5v2 M7 7l1 12.5h8L17 7"></path></svg>
+<div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">About 1.8 GB is in the Trash</span><span style="font-size: 12px; line-height: 1.45; color: var(--text2)">ZAP and the Discord and Postman leftovers. Empty them from Trash to get that space back.</span></div>
+<button type="button" style="flex: none; height: 30px; padding: 0 17px; border-radius: 15px; border: 0; background: var(--bordered); color: var(--text); font-size: 13px; font-weight: 500">Empty these from Trash</button>
+</section>
+<section style="flex: none; display: flex; align-items: center; gap: 14px; padding: 12px 12px 12px 18px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 0.5px var(--line)">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: var(--accent)"><path d="M5 5h5v5H5z M14 5h5v5h-5z M5 14h5v5H5z M14 14h5v5h-5z"></path></svg>
+<span style="flex: 1 1 auto; min-width: 0; font-size: 12px; line-height: 1.45">ZAP was removed. Scan again to find what ZAP left behind.</span>
+<button type="button" style="flex: none; height: 30px; padding: 0 17px; border-radius: 15px; border: 0; background: var(--bordered); color: var(--text); font-size: 13px; font-weight: 500">Scan again</button>
+</section>
+<section aria-labelledby="skipped" style="flex: none; display: flex; flex-direction: column; gap: 8px">
+<h3 id="skipped" style="margin: 0; padding-left: 4px; font-size: 12px; font-weight: 600; color: var(--text2)">Skipped (2)</h3>
+<ul style="margin: 0; padding: 0; list-style: none; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 0.5px var(--line); overflow: hidden">
+<li style="display: flex; align-items: center; gap: 12px; padding: 11px 18px"><span style="flex: 1 1 auto; min-width: 0">Brave cache</span><span style="flex: none; color: var(--text2); font-size: 12px">Now in use: Brave is running</span><span style="flex: none; width: 56px; text-align: right; font-variant-numeric: tabular-nums">2.2 GB</span></li>
+<li style="display: flex; align-items: center; gap: 12px; padding: 11px 18px; border-top: 1px solid var(--line); margin-left: 0"><span style="flex: 1 1 auto; min-width: 0">Old installer: Docker.dmg</span><span style="flex: none; color: var(--text2); font-size: 12px">Already gone</span><span style="flex: none; width: 56px; text-align: right; font-variant-numeric: tabular-nums">610 MB</span></li>
+</ul>
+</section>
+</div>
+<header style="position: absolute; top: 0; left: 0; right: 0; z-index: 2; height: 58px; display: flex; align-items: center; gap: 14px; padding: 0 12px 0 20px; background: linear-gradient(to bottom, var(--win) 40%, var(--winClear))">
+<div aria-hidden="true" style="display: flex; gap: 8px">
+<span style="width: 12px; height: 12px; border-radius: 50%; background: #FF5F57"></span>
+<span style="width: 12px; height: 12px; border-radius: 50%; background: #FEBC2E"></span>
+<span style="width: 12px; height: 12px; border-radius: 50%; background: #28C840"></span>
+</div>
+<div style="display: flex; flex-direction: column; line-height: 1.2; padding-left: 6px">
+<h1 style="margin: 0; font-size: 15px; font-weight: 700">Clearly</h1>
+<span style="font-size: 11px; color: var(--text2)">Cleanup finished</span>
+</div>
+<span style="flex: 1"></span>
+<div style="display: flex; align-items: center; height: 36px; padding: 0 4px; border-radius: 18px; background: var(--glassBg); backdrop-filter: var(--glassBlur); -webkit-backdrop-filter: var(--glassBlur); box-shadow: var(--glassEdge)">
+<button type="button" style="height: 28px; display: flex; align-items: center; gap: 6px; padding: 0 10px; border: 0; border-radius: 14px; background: transparent; color: var(--text); font-size: 13px; font-weight: 500"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3 M19.5 4.5v4h-4"></path></svg>Scan again</button>
+<span aria-hidden="true" style="width: 1px; height: 18px; background: var(--line2)"></span>
+<button type="button" aria-label="History" style="width: 34px; height: 28px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 14px; background: transparent; color: var(--text)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 1 0 .01 0z M12 8v4.5l3 2"></path></svg></button>
+</div>
+</header>
+<footer style="position: absolute; left: 50%; bottom: 16px; z-index: 2; transform: translateX(-50%); width: calc(100% - 48px); max-width: 600px; box-sizing: border-box; height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 9px 0 22px; border-radius: 28px; background: var(--glassBg); backdrop-filter: var(--glassBlur); -webkit-backdrop-filter: var(--glassBlur); box-shadow: var(--glassEdge)">
+<a href="History.dc.html" style="font-size: 13px; white-space: nowrap">See all cleanups</a>
+<span style="flex: 1"></span>
+<button type="button" style="flex: none; height: 38px; padding: 0 23px; border-radius: 19px; border: 0; background: var(--tint); box-shadow: var(--tintEdge); color: #FFFFFF; font-size: 13px; font-weight: 600; min-width: 96px">Done</button>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":900,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

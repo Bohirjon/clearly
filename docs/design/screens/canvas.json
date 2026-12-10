@@ -1,0 +1,224 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Components.dc.html": {
+      "h": 2380,
+      "title": "Component sheet",
+      "w": 1240,
+      "x": 2780,
+      "y": 3180
+    },
+    "Confirm.dc.html": {
+      "expand": "fill",
+      "h": 640,
+      "radius": 20,
+      "title": "Confirm sheet",
+      "w": 900,
+      "x": 2940,
+      "y": 1060
+    },
+    "Done.dc.html": {
+      "expand": "fill",
+      "h": 640,
+      "radius": 20,
+      "title": "Done",
+      "w": 900,
+      "x": 4900,
+      "y": 1060
+    },
+    "History.dc.html": {
+      "expand": "fill",
+      "h": 640,
+      "radius": 20,
+      "title": "History",
+      "w": 900,
+      "x": 0,
+      "y": 3180
+    },
+    "Home.dc.html": {
+      "expand": "fill",
+      "h": 640,
+      "radius": 20,
+      "title": "Home — before a scan",
+      "w": 900,
+      "x": 980,
+      "y": 1060
+    },
+    "Icons.dc.html": {
+      "h": 640,
+      "title": "App icon — three directions",
+      "w": 1160,
+      "x": 1540,
+      "y": 3180
+    },
+    "InfoCards.dc.html": {
+      "expand": "fill",
+      "h": 640,
+      "radius": 20,
+      "is_interactive": true,
+      "title": "Info-only cards",
+      "w": 900,
+      "x": 1960,
+      "y": 2120
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 640,
+      "is_interactive": true,
+      "radius": 20,
+      "title": "Results — light (interactive)",
+      "w": 900,
+      "x": 0,
+      "y": 0
+    },
+    "NothingFound.dc.html": {
+      "expand": "fill",
+      "h": 640,
+      "radius": 20,
+      "title": "Nothing found",
+      "w": 900,
+      "x": 980,
+      "y": 2120
+    },
+    "PartialAccess.dc.html": {
+      "expand": "fill",
+      "h": 640,
+      "radius": 20,
+      "is_interactive": true,
+      "title": "Partial access",
+      "w": 900,
+      "x": 0,
+      "y": 2120
+    },
+    "ResultsDark.dc.html": {
+      "expand": "fill",
+      "h": 640,
+      "is_interactive": true,
+      "radius": 20,
+      "title": "Results — dark (interactive)",
+      "w": 900,
+      "x": 980,
+      "y": 0
+    },
+    "Scanning.dc.html": {
+      "expand": "fill",
+      "h": 640,
+      "radius": 20,
+      "title": "Scanning",
+      "w": 900,
+      "x": 1960,
+      "y": 1060
+    },
+    "Settings.dc.html": {
+      "expand": "fill",
+      "h": 300,
+      "radius": 20,
+      "title": "Settings",
+      "w": 480,
+      "x": 980,
+      "y": 3180
+    },
+    "Welcome.dc.html": {
+      "expand": "fill",
+      "h": 640,
+      "radius": 20,
+      "title": "Welcome / Full Disk Access",
+      "w": 900,
+      "x": 0,
+      "y": 1060
+    },
+    "ResultsCompact.dc.html": {
+      "x": 1960,
+      "y": 0,
+      "w": 720,
+      "h": 520,
+      "title": "Results — minimum window 720 × 520 (interactive)",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 20
+    },
+    "ResultsA11y.dc.html": {
+      "x": 2760,
+      "y": 0,
+      "w": 900,
+      "h": 640,
+      "title": "Results — Reduce transparency + Increase contrast (interactive)",
+      "expand": "fill",
+      "is_interactive": true,
+      "radius": 20
+    },
+    "Cleaning.dc.html": {
+      "x": 3920,
+      "y": 1060,
+      "w": 900,
+      "h": 640,
+      "title": "Cleaning (can’t be cancelled halfway)",
+      "expand": "fill",
+      "radius": 20
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-10T09:34:13Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "t1": {
+      "kind": "title1",
+      "maxW": 3660,
+      "text": "Results",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "t2": {
+      "kind": "title1",
+      "maxW": 5800,
+      "text": "First launch → scan → clean",
+      "w": 240,
+      "x": 0,
+      "y": 760
+    },
+    "t3": {
+      "kind": "title1",
+      "maxW": 2860,
+      "text": "States",
+      "w": 240,
+      "x": 0,
+      "y": 1820
+    },
+    "t4": {
+      "kind": "title1",
+      "maxW": 4020,
+      "text": "History, settings, icon and parts",
+      "w": 240,
+      "x": 0,
+      "y": 2880
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "ResultsDark.dc.html",
+    "ResultsCompact.dc.html",
+    "ResultsA11y.dc.html",
+    "Welcome.dc.html",
+    "Home.dc.html",
+    "Scanning.dc.html",
+    "Confirm.dc.html",
+    "Cleaning.dc.html",
+    "Done.dc.html",
+    "PartialAccess.dc.html",
+    "NothingFound.dc.html",
+    "InfoCards.dc.html",
+    "History.dc.html",
+    "Settings.dc.html",
+    "Icons.dc.html",
+    "Components.dc.html"
+  ],
+  "pages": [],
+  "title": "Clearly"
+}
