@@ -235,12 +235,13 @@ public actor Cleaner {
     for path in f.paths {
       let url = path.url
       let action: ActionKind = toTrash.contains(path) ? .trash : .delete
+      // Nothing acts on a missing path, so check before the guard
+      guard exists(url) else {
+        gone += 1
+        continue
+      }
       do {
         try safety.check(url, action: action)
-        guard exists(url) else {
-          gone += 1
-          continue
-        }
         if action == .trash {
           if let result = try moveToTrash(url) { trashed.append(result) }
           toTrashBytes += path.bytes

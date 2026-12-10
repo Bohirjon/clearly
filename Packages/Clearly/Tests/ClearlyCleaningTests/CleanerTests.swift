@@ -295,6 +295,14 @@ struct CleanerTests {
     #expect(!exists(kept))
   }
 
+  @Test func vanishedApplicationsAppIsAlreadyGone() async throws {
+    let apps = try TempHome()
+    let gone = apps.url.appending(path: "Gone.app")
+    let report = await cleaner(applications: apps.url)
+      .clean([finding("app", action: .trash, paths: [gone])])
+    #expect(report.outcomes["app"] == .skipped(reason: "Already gone"))
+  }
+
   @Test func becameInUseIsSkipped() async throws {
     let dir = try home.file("Library/Caches/Xcode/x").deletingLastPathComponent()
     let f = finding("x", paths: [dir], inUse: InUseSpec(processes: ["Xcode"]))
