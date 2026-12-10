@@ -63,10 +63,11 @@ public struct Scanner: Sendable {
         }
         for await (i, found) in group {
           pending.remove(i)
-          if phase == 0 {
+          // Rules and detectors wait for their phase; catch-alls stream
+          if phase < 2 {
             buffered += found
           } else {
-            for f in found { if let f = Self.admit(f, &claimed) { out.yield(.finding(f)) } }
+            for f in Self.admit(found, &claimed) { out.yield(.finding(f)) }
           }
           let area = pending.min().map { units[$0].area } ?? units[i].area
           out.yield(
@@ -74,23 +75,31 @@ public struct Scanner: Sendable {
         }
       }
       if Task.isCancelled { return }
-      // Longer paths first, so the most specific rule claims
-      let sorted = buffered.sorted { (Self.depth($0), $1.id) > (Self.depth($1), $0.id) }
-      for f in sorted { if let f = Self.admit(f, &claimed) { out.yield(.finding(f)) } }
+      for f in Self.admit(buffered, &claimed) { out.yield(.finding(f)) }
     }
   }
 
-  // Drops paths overlapping a claim, then claims the rest
+  // Claims paths deepest first; drops findings left empty
   // ponytail: linear scan over claims; use a trie if path counts grow large
-  static func admit(_ finding: Finding, _ claimed: inout [[String]]) -> Finding? {
-    var f = finding
-    f.paths.removeAll { p in
-      let c = components(p.url)
-      return claimed.contains { c.starts(with: $0) || $0.starts(with: c) }
+  static func admit(_ findings: [Finding], _ claimed: inout [[String]]) -> [Finding] {
+    let comps = findings.map { $0.paths.map { components($0.url) } }
+    let pairs = comps.indices.flatMap { i in comps[i].indices.map { (i, $0) } }
+      .sorted { a, b in
+        (comps[a.0][a.1].count, findings[b.0].id, b.1)
+          > (comps[b.0][b.1].count, findings[a.0].id, a.1)
+      }
+    var kept = comps.map { Array(repeating: false, count: $0.count) }
+    for (i, j) in pairs {
+      let c = comps[i][j]
+      if claimed.contains(where: { c.starts(with: $0) || $0.starts(with: c) }) { continue }
+      claimed.append(c)
+      kept[i][j] = true
     }
-    if f.paths.isEmpty && f.action != .command && !f.isInfoOnly { return nil }
-    claimed += f.paths.map { components($0.url) }
-    return f
+    return findings.indices.compactMap { i in
+      var f = findings[i]
+      f.paths = f.paths.indices.filter { kept[i][$0] }.map { f.paths[$0] }
+      return f.paths.isEmpty && f.action != .command && !f.isInfoOnly ? nil : f
+    }.sorted { (depth($0), $1.id) > (depth($1), $0.id) }
   }
 
   private static func components(_ url: URL) -> [String] {

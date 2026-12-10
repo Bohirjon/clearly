@@ -145,13 +145,38 @@ struct ScannerTests {
     }
   }
 
+  @Test func deeperPathBeatsShallowPathOfMultiPathRule() async throws {
+    let home = try TempHome()
+    try home.file("a/b/c/d/f", bytes: 1000)
+    try home.file("x/y/z/f", bytes: 1000)
+    let rules = [rule("wide", ["~/a/b/c/d", "~/x"]), rule("narrow", ["~/x/y/z"])]
+    let found = findings(await events(try scanner(home, rules)))
+    let paths = Dictionary(
+      found.map { ($0.id, $0.paths.map(\.url.lastPathComponent)) }, uniquingKeysWith: +)
+    withExtendedLifetime(home) {
+      #expect(paths == ["wide": ["d"], "narrow": ["z"]])
+    }
+  }
+
+  @Test func deeperDetectorPathWinsWhateverFinishesFirst() async throws {
+    let home = try TempHome()
+    let outer = home.url.appendingPathComponent("Library/Application Support/JetBrains")
+    let inner = outer.appendingPathComponent("IntelliJIdea2024.1")
+    let detectors: [any Detector] = [
+      SlowDetector(delay: .zero, findings: [fake(outer)]),
+      SlowDetector(delay: .milliseconds(200), findings: [fake(inner)]),
+    ]
+    let found = findings(await events(try scanner(home, [], detectors)))
+    #expect(found.map(\.id) == ["fake:IntelliJIdea2024.1"])
+  }
+
   @Test func overlapIsByPathComponent() {
     func f(_ path: String) -> Finding { fake(URL(fileURLWithPath: path)) }
     var claimed = [URL(fileURLWithPath: "/a/b").pathComponents]
-    #expect(ClearlyCore.Scanner.admit(f("/a/bc"), &claimed) != nil)
-    #expect(ClearlyCore.Scanner.admit(f("/a/b/c"), &claimed) == nil)
-    #expect(ClearlyCore.Scanner.admit(f("/a"), &claimed) == nil)
-    #expect(ClearlyCore.Scanner.admit(f("/a/b/"), &claimed) == nil)
+    #expect(ClearlyCore.Scanner.admit([f("/a/bc")], &claimed).count == 1)
+    #expect(ClearlyCore.Scanner.admit([f("/a/b/c")], &claimed).isEmpty)
+    #expect(ClearlyCore.Scanner.admit([f("/a")], &claimed).isEmpty)
+    #expect(ClearlyCore.Scanner.admit([f("/a/b/")], &claimed).isEmpty)
   }
 
   @Test func totalsDoNotDoubleCount() async throws {
