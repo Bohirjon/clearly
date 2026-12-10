@@ -86,6 +86,12 @@
       "action": "delete",
       "explanation": "Python packages that uv downloaded and built, kept so installs are faster.",
       "ifDeleted": "uv downloads them again the next time a project needs them.",
+      "inUse": {
+        "processes": [
+          "uv",
+          "uvx"
+        ]
+      },
       "references": [
         "https://docs.astral.sh/uv/concepts/cache/"
       ]
