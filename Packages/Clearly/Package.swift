@@ -14,7 +14,7 @@ let package = Package(
     .target(
       name: "ClearlyCore",
       dependencies: ["ClearlySystem"],
-      resources: [.process("Resources")]
+      resources: [.process("Resources/Rules.xcstrings"), .copy("Resources/Rules")]
     ),
     .target(name: "ClearlyCleaning", dependencies: ["ClearlyCore", "ClearlySystem"]),
     .target(name: "ClearlyTestSupport", dependencies: ["ClearlySystem", "ClearlyCore"]),

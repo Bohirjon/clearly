@@ -1,3 +1,4 @@
+import ClearlyTestSupport
 import Foundation
 import Testing
 
@@ -123,5 +124,28 @@ private func problems(_ data: Data) -> [RuleProblem] { problems([("t.json", data
     #expect(Set(json.keys) == Rule.allowedKeys)
     let inUse = try #require(json["inUse"] as? [String: Any])
     #expect(Set(inUse.keys) == InUseSpec.allowedKeys)
+  }
+
+  @Test func bundledFilesComeOnlyFromRulesFolder() throws {
+    let url = try #require(Bundle.module.resourceURL)
+    // Rules/ stays a real folder in the bundle
+    let inFolder = try FileManager.default.contentsOfDirectory(
+      atPath: url.appendingPathComponent("Rules").path)
+    #expect(
+      Set(RuleCatalog.bundledFiles().map(\.name)) == Set(inFolder.filter { $0.hasSuffix(".json") }))
+    #expect(!RuleCatalog.bundledFiles().isEmpty)
+  }
+
+  @Test func jetBrainsRuleNeverReachesLocalHistory() throws {
+    let rule = try #require(RuleCatalog.bundled().rules.first { $0.id == "jetbrains.caches" })
+    let home = try TempHome()
+    try withExtendedLifetime(home) {
+      for d in ["caches", "index", "LocalHistory"] {
+        try home.dir("Library/Caches/JetBrains/Rider2026.3/\(d)")
+      }
+      let expander = PathExpander(home: home.url)
+      let hits = rule.paths.flatMap { expander.expand($0) }.map(\.lastPathComponent)
+      #expect(Set(hits) == ["caches", "index"])
+    }
   }
 }

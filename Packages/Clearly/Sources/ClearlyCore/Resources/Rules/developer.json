@@ -105,12 +105,13 @@
       "category": "developer",
       "group": "JetBrains",
       "paths": [
-        "~/Library/Caches/JetBrains/*"
+        "~/Library/Caches/JetBrains/*/caches",
+        "~/Library/Caches/JetBrains/*/index"
       ],
       "safety": "safe",
       "regrowth": "regenerates",
       "action": "delete",
-      "explanation": "Index and cache files used by JetBrains tools such as IntelliJ IDEA and Rider.",
+      "explanation": "Index and cache files used by JetBrains tools such as IntelliJ IDEA and Rider. Your saved file history is not included.",
       "ifDeleted": "The tools rebuild them when you next open a project, so the first start may be slower.",
       "references": [
         "https://www.jetbrains.com/help/idea/directories-used-by-the-ide-to-store-settings-caches-plugins-and-logs.html"

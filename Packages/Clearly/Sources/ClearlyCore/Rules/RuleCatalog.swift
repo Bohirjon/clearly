@@ -37,9 +37,9 @@ public struct RuleCatalog: Sendable {
     try RuleCatalog(files: bundledFiles())
   }
 
-  // SwiftPM flattens resources, so json files sit at the bundle root
+  // Rules/ is copied as a folder so other json resources are not loaded
   package static func bundledFiles() -> [(name: String, data: Data)] {
-    let urls = Bundle.module.urls(forResourcesWithExtension: "json", subdirectory: nil) ?? []
+    let urls = Bundle.module.urls(forResourcesWithExtension: "json", subdirectory: "Rules") ?? []
     return urls.sorted { $0.lastPathComponent < $1.lastPathComponent }
       .compactMap { url in
         (try? Data(contentsOf: url)).map { (name: url.lastPathComponent, data: $0) }

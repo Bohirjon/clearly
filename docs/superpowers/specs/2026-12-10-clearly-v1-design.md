@@ -214,7 +214,7 @@ a process's arguments, a companion file) is a detector.
 | NuGet packages `~/.nuget/packages` + http-cache `~/.local/share/NuGet/http-cache` | Safe | delete contents |
 | npm cache `~/.npm/_cacache` | Safe | delete |
 | Gradle caches `~/.gradle/caches` | Safe | delete |
-| JetBrains caches `~/Library/Caches/JetBrains/*` | Safe | delete |
+| JetBrains caches `~/Library/Caches/JetBrains/*/caches`, `…/*/index` (never `LocalHistory`, which holds saved revisions of the user's files) | Safe | delete |
 | Puppeteer / Playwright browsers `~/.cache/puppeteer`, `~/Library/Caches/ms-playwright` | Safe | delete |
 | Homebrew, pip, pnpm, Yarn caches | Safe | delete |
 | Browser caches (Chrome, Brave, Edge, Arc, Firefox under `~/Library/Caches`) | Safe; skip while browser runs | delete |
