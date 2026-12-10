@@ -11,14 +11,15 @@ struct HomeFilesDetectorTests {
   private func ago(_ days: Double) -> Date { now.addingTimeInterval(-days * 86400) }
 
   private func run(
-    _ home: TempHome, fullDiskAccess: Bool = true, opened: [String: Date] = [:]
+    _ home: TempHome, fullDiskAccess: Bool = true, opened: [String: Date] = [:],
+    minProjectBytes: Int64 = 0
   ) async -> [Finding] {
     let ctx = ScanContext(
       home: home.url, processes: FakeProcessList(arguments: []),
       apps: FakeInstalledApps(apps: []), queries: FakeQueryRunner(), now: now,
       lastOpened: FakeLastOpened(opened), bigFileMinBytes: 1_048_576,
       fullDiskAccess: fullDiskAccess)
-    return await HomeFilesDetector().detect(in: ctx)
+    return await HomeFilesDetector(minProjectBytes: minProjectBytes).detect(in: ctx)
   }
 
   private func oldNode(_ home: TempHome, _ root: String = "code/app") throws {
@@ -33,7 +34,8 @@ struct HomeFilesDetectorTests {
     withExtendedLifetime(home) {
       #expect(found.count == 1)
       #expect(found[0].id == "project:\(home.url.path)/code/app")
-      #expect(found[0].title == "app")
+      #expect(found[0].title == "app — node_modules")
+      #expect(found[0].sortDate == nil)
       #expect(found[0].group == "Node.js projects")
       #expect(found[0].safety == .review)
       #expect(found[0].action == .delete)
@@ -41,6 +43,20 @@ struct HomeFilesDetectorTests {
       #expect(found[0].paths.count == 1)
       #expect(found[0].detail?.hasPrefix("~/code/app · Last changed") == true)
     }
+  }
+
+  @Test func smallProjectIsSkipped() async throws {
+    let home = try TempHome()
+    try oldNode(home)
+    let found = await run(home, minProjectBytes: 52_428_800)
+    withExtendedLifetime(home) { #expect(found.isEmpty) }
+  }
+
+  @Test func downloadsIsLeftToItsRules() async throws {
+    let home = try TempHome()
+    try big(home, "Downloads/Course/lesson.mov")
+    let found = bigFiles(await run(home))
+    withExtendedLifetime(home) { #expect(found.isEmpty) }
   }
 
   @Test func recentProjectIsSkipped() async throws {
@@ -76,6 +92,7 @@ struct HomeFilesDetectorTests {
       #expect(found.count == 1)
       #expect(found[0].paths.count == 2)
       #expect(found[0].group == ".NET projects")
+      #expect(found[0].title == "svc — bin + obj")
     }
   }
 

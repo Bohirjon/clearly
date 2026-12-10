@@ -35,13 +35,16 @@ public struct HomeFilesDetector: Detector {
   private static let untouchedDays = 30.0
   private static let syncedPrefixes = ["dropbox", "google drive", "onedrive", "box"]
   private static let keys: [URLResourceKey] = [
-    .isDirectoryKey, .isSymbolicLinkKey, .isPackageKey, .volumeIdentifierKey,
+    .isDirectoryKey, .isSymbolicLinkKey, .volumeIdentifierKey,
     .totalFileAllocatedSizeKey, .fileAllocatedSizeKey, .contentModificationDateKey,
     .isUbiquitousItemKey,
   ]
 
-  public init(kinds: [ProjectKind] = ProjectKind.bundled()) {
+  private let minProjectBytes: Int64
+
+  public init(kinds: [ProjectKind] = ProjectKind.bundled(), minProjectBytes: Int64 = 52_428_800) {
     self.kinds = kinds
+    self.minProjectBytes = minProjectBytes
   }
 
   struct BuildFolder {
@@ -89,15 +92,17 @@ public struct HomeFilesDetector: Detector {
           )
       }
       let name = project.lastPathComponent
+      let paths = folders.map(\.url).sorted { $0.path < $1.path }.map { ctx.measure($0) }
+      if paths.reduce(0, { $0 + $1.bytes }) < minProjectBytes { continue }
+      let title = name + " — " + paths.map(\.url.lastPathComponent).joined(separator: " + ")
       found.append(
         Finding(
-          id: "project:\(project.path)", title: name, category: .developer,
+          id: "project:\(project.path)", title: title, category: .developer,
           group: String(localized: "\(kind.title) projects"), safety: .review,
           regrowth: .regenerates, action: .delete,
           explanation: String(localized: "\(kind.title) build output for \(name)."),
           ifDeleted: kind.ifDeleted,
-          paths: folders.map(\.url).sorted { $0.path < $1.path }.map { ctx.measure($0) },
-          detail: detail, sortDate: newest))
+          paths: paths, detail: detail, sortDate: nil))
     }
     for file in bigFiles {
       found.append(Self.bigFinding(file, ctx: ctx, formatter: formatter))
@@ -181,8 +186,9 @@ public struct HomeFilesDetector: Detector {
   ) -> Bool {
     let home = ctx.home
     let homeVolume = try? home.resourceValues(forKeys: [.volumeIdentifierKey]).volumeIdentifier
-    var skippedAtHome: Set<String> = ["library", ".trash"]
-    if !ctx.fullDiskAccess { skippedAtHome.formUnion(["desktop", "documents", "downloads"]) }
+    // Downloads has its own rules
+    var skippedAtHome: Set<String> = ["library", ".trash", "downloads"]
+    if !ctx.fullDiskAccess { skippedAtHome.formUnion(["desktop", "documents"]) }
     guard
       let walker = FileManager.default.enumerator(
         at: home, includingPropertiesForKeys: keys, options: [.skipsPackageDescendants],
