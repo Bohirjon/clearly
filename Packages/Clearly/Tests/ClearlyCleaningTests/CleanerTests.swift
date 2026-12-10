@@ -38,14 +38,23 @@ struct CleanerTests {
 
   private func cleaner(
     processes: FakeProcessList = FakeProcessList(), runner: FakeProcessRunner = FakeProcessRunner(),
-    applications: URL = URL(filePath: "/Applications")
+    applications: URL = URL(filePath: "/Applications"), trashInHome: Bool = false
   ) -> Cleaner {
     let ctx = ScanContext(
       home: home.url, processes: processes, apps: FakeInstalledApps(),
       queries: FakeQueryRunner(), now: Date())
+    let trash = home.url.appending(path: ".Trash")
+    // Test Trash inside the temp home, never the real one
+    let moveToHomeTrash: @Sendable (URL) throws -> URL? = { url in
+      let target = trash.appending(path: url.lastPathComponent)
+      try FileManager.default.createDirectory(at: trash, withIntermediateDirectories: true)
+      try FileManager.default.moveItem(at: url, to: target)
+      return target
+    }
     return Cleaner(
       context: ctx, runner: runner, history: history,
-      guard: SafetyGuard(home: home.url, applications: applications))
+      guard: SafetyGuard(home: home.url, applications: applications),
+      trash: trashInHome ? moveToHomeTrash : Cleaner.systemTrash)
   }
 
   // User-owned app bundle with a bundle ID
@@ -77,6 +86,24 @@ struct CleanerTests {
     #expect(report.outcomes["t"] == .cleaned(bytes: 10))
     #expect(exists(trash))
     #expect(try FileManager.default.contentsOfDirectory(atPath: trash.path).isEmpty)
+  }
+
+  @Test func emptyingTrashKeepsWhatThisCleanupTrashed() async throws {
+    let old = try home.file(".Trash/old.txt")
+    let backup = try home.file("Library/Application Support/MobileSync/Backup/D1/x")
+      .deletingLastPathComponent()
+    let trash = home.url.appending(path: ".Trash")
+    var big = finding("backup", action: .trash, paths: [backup])
+    big.paths[0] = MeasuredPath(url: backup, bytes: 100, partial: false)
+    // Size order: the backup is trashed before the Trash is emptied
+    let report = await cleaner(trashInHome: true).clean([
+      big, finding("trash", paths: [trash], contentsOnly: true),
+    ])
+    #expect(report.outcomes["backup"] == .cleaned(bytes: 100))
+    #expect(report.outcomes["trash"] == .cleaned(bytes: 10))
+    #expect(report.trashedURLs == [trash.appending(path: "D1")])
+    #expect(report.trashedURLs.allSatisfy(exists))
+    #expect(!exists(old) && !exists(backup))
   }
 
   @Test func symlinkRemovedTargetUntouched() async throws {

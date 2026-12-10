@@ -28,11 +28,12 @@ public actor Cleaner {
   private let runner: any ProcessRunning
   private let history: HistoryStore
   private let safety: SafetyGuard
+  private let moveToTrash: @Sendable (URL) throws -> URL?
   private let log = Logger(subsystem: "app.clearly", category: "cleaning")
 
   init(
     context: ScanContext, runner: any ProcessRunning, history: HistoryStore,
-    guard safety: SafetyGuard
+    guard safety: SafetyGuard, trash: @escaping @Sendable (URL) throws -> URL? = systemTrash
   ) {
     home = context.home
     // Live clock: the scan's clock is stale by clean time
@@ -40,6 +41,14 @@ public actor Cleaner {
     self.runner = runner
     self.history = history
     self.safety = safety
+    moveToTrash = trash
+  }
+
+  // Resulting URL in the Trash
+  static func systemTrash(_ url: URL) throws -> URL? {
+    var result: NSURL?
+    try FileManager.default.trashItem(at: url, resultingItemURL: &result)
+    return result as URL?
   }
 
   public static func live(home: URL) -> Cleaner {
@@ -225,13 +234,11 @@ public actor Cleaner {
           continue
         }
         if action == .trash {
-          var result: NSURL?
-          try FileManager.default.trashItem(at: url, resultingItemURL: &result)
-          if let result { trashed.append(result as URL) }
+          if let result = try moveToTrash(url) { trashed.append(result) }
           toTrashBytes += path.bytes
           log.info("Trashed \(url.path, privacy: .private)")
         } else if f.deleteContentsOnly {
-          try removeChildren(of: url)
+          try removeChildren(of: url, keeping: trashed)
           log.info("Emptied \(url.path, privacy: .private)")
         } else {
           try FileManager.default.removeItem(at: url)
@@ -250,8 +257,8 @@ public actor Cleaner {
     return (.cleaned(bytes: freed), freed, toTrashBytes)
   }
 
-  // Children only, hidden included, each guarded
-  private func removeChildren(of folder: URL) throws {
+  // Children only, hidden included, each guarded; kept items stay
+  private func removeChildren(of folder: URL, keeping kept: [URL]) throws {
     // Listing a link walks its target; lstat, as resourceValues can be stale
     var info = stat()
     guard lstat(folder.path, &info) == 0, info.st_mode & S_IFMT != S_IFLNK else {
@@ -259,10 +266,18 @@ public actor Cleaner {
     }
     // Names joined to the checked folder URL; the URL API may rewrite /private
     let names = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+    // By file identity, so path spelling can't matter
+    let keep = Set(kept.compactMap(fileID))
     for child in names.map({ folder.appending(path: $0) }) {
+      if let id = fileID(child), keep.contains(id) { continue }
       try safety.check(child, action: .delete)
       do { try FileManager.default.removeItem(at: child) } catch  where isMissing(error) {}
     }
+  }
+
+  private func fileID(_ url: URL) -> String? {
+    var info = stat()
+    return lstat(url.path, &info) == 0 ? "\(info.st_dev):\(info.st_ino)" : nil
   }
 
   private func exists(_ url: URL) -> Bool {
