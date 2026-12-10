@@ -1,0 +1,243 @@
+import ClearlyCore
+import ClearlySystem
+import Foundation
+import os
+
+public enum CleanOutcome: Sendable, Equatable {
+  case cleaned(bytes: Int64)
+  case skipped(reason: String)
+  case failed(message: String)
+}
+
+public struct CleanReport: Sendable {
+  public let cleanupID: UUID
+  public let outcomes: [String: CleanOutcome]
+  public let trashedURLs: [URL]
+  public let freedBytes: Int64
+}
+
+/// The only way to remove files; every path passes `SafetyGuard`.
+public actor Cleaner {
+  static let blockedMessage =
+    "Couldn’t delete: macOS blocked access. Grant Full Disk Access, then try again."
+
+  private struct Refusal: Error { let message: String }
+
+  private let home: URL
+  private let inUse: InUseChecker
+  private let runner: any ProcessRunning
+  private let history: HistoryStore
+  private let safety: SafetyGuard
+  private let log = Logger(subsystem: "app.clearly", category: "cleaning")
+
+  init(
+    context: ScanContext, runner: any ProcessRunning, history: HistoryStore,
+    guard safety: SafetyGuard
+  ) {
+    home = context.home
+    // Live clock: the scan's clock is stale by clean time
+    inUse = InUseChecker(processes: context.processes, apps: context.apps)
+    self.runner = runner
+    self.history = history
+    self.safety = safety
+  }
+
+  public static func live(home: URL) -> Cleaner {
+    Cleaner(
+      context: .live(home: home), runner: ProcessRunner(), history: .live(),
+      guard: SafetyGuard(home: home))
+  }
+
+  public func clean(
+    _ findings: [Finding], onItem: @escaping @Sendable (String, CleanOutcome) -> Void = { _, _ in }
+  ) async -> CleanReport {
+    let cleanupID = UUID()
+    let before = try? DiskSpace.freeBytes(at: home)
+    var outcomes: [String: CleanOutcome] = [:]
+    var trashed: [URL] = []
+    for finding in findings {
+      let outcome = await clean(finding, cleanupID: cleanupID, trashed: &trashed)
+      outcomes[finding.id] = outcome
+      onItem(finding.id, outcome)
+    }
+    let after = try? DiskSpace.freeBytes(at: home)
+    let freed = before.flatMap { b in after.map { max(0, $0 - b) } } ?? 0
+    return CleanReport(
+      cleanupID: cleanupID, outcomes: outcomes, trashedURLs: trashed, freedBytes: freed)
+  }
+
+  /// Permanently deletes items this app moved to `~/.Trash`.
+  public func emptyFromTrash(_ urls: [URL], cleanupID: UUID) async throws {
+    let trash = home.appending(path: ".Trash").standardizedFileURL.pathComponents
+    for url in urls {
+      let parts = url.standardizedFileURL.pathComponents
+      guard parts.count > trash.count, parts.starts(with: trash) else {
+        throw SafetyViolation.protected
+      }
+      try safety.check(url, action: .delete)
+    }
+    func entry(_ phase: HistoryEntry.Phase, _ note: String? = nil) -> HistoryEntry {
+      HistoryEntry(
+        cleanupID: cleanupID, findingID: "trash.empty", title: "Empty from Trash",
+        action: .delete, paths: urls.map(\.path), commands: [], bytes: 0, phase: phase,
+        note: note)
+    }
+    try await history.append(entry(.started))
+    var failure: (any Error)?
+    for url in urls where exists(url) {
+      do {
+        try FileManager.default.removeItem(at: url)
+        log.info("Emptied \(url.path, privacy: .private)")
+      } catch  where !isMissing(error) {
+        log.error("Empty failed \(url.path, privacy: .private): \(error)")
+        failure = failure ?? error
+      }
+    }
+    if let failure {
+      try? await history.append(entry(.failed, message(for: failure)))
+      throw failure
+    }
+    try? await history.append(entry(.cleaned))
+  }
+
+  private func clean(_ f: Finding, cleanupID: UUID, trashed: inout [URL]) async -> CleanOutcome {
+    guard f.safety != .keep, !f.isInfoOnly else {
+      return .skipped(reason: f.keepReason ?? "Nothing to clean")
+    }
+    func entry(_ phase: HistoryEntry.Phase, _ bytes: Int64, _ note: String?) -> HistoryEntry {
+      HistoryEntry(
+        cleanupID: cleanupID, findingID: f.id, title: f.title, action: f.action,
+        paths: f.paths.map(\.url.path), commands: f.commands, bytes: bytes, phase: phase,
+        note: note)
+    }
+    // No history, no action
+    do { try await history.append(entry(.started, f.bytes, nil)) } catch {
+      log.error("History write failed: \(error)")
+      return .failed(message: "Couldn’t write history: \(error.localizedDescription)")
+    }
+    let outcome: CleanOutcome
+    var bytes: Int64 = 0
+    if let reason = inUse.reason(for: f.inUse, paths: f.paths.map(\.url)) {
+      outcome = .skipped(reason: "Now in use: \(reason)")
+    } else if f.action == .command {
+      outcome = await runCommands(f)
+    } else {
+      (outcome, bytes) = removePaths(f, trashed: &trashed)
+    }
+    let final =
+      switch outcome {
+      case .cleaned(let freed): entry(.cleaned, freed, nil)
+      case .skipped(let reason): entry(.skipped, 0, reason)
+      case .failed(let message): entry(.failed, bytes, message)
+      }
+    do { try await history.append(final) } catch { log.error("History write failed: \(error)") }
+    return outcome
+  }
+
+  private func runCommands(_ f: Finding) async -> CleanOutcome {
+    for command in f.commands {
+      let name = command.argv.joined(separator: " ")
+      do {
+        let result = try await command.run(with: runner)
+        log.info("Ran \(name, privacy: .public): exit \(result.exitCode)")
+        guard result.exitCode == 0 else {
+          let stderr = result.stderr.trimmingCharacters(in: .whitespacesAndNewlines)
+          return .failed(
+            message: stderr.isEmpty ? "\(name) exited with \(result.exitCode)" : stderr)
+        }
+      } catch CommandError.notFound {
+        return .failed(message: "\(command.argv[0]) isn’t installed")
+      } catch CommandError.timedOut {
+        return .failed(message: "\(name) took too long")
+      } catch {
+        return .failed(message: error.localizedDescription)
+      }
+    }
+    return .cleaned(bytes: f.bytes)
+  }
+
+  // Outcome plus bytes freed before any failure
+  private func removePaths(_ f: Finding, trashed: inout [URL]) -> (CleanOutcome, Int64) {
+    let toTrash = Set(f.trashPaths(home: home))
+    var freed: Int64 = 0
+    var gone = 0
+    var failure: String?
+    for path in f.paths {
+      let url = path.url
+      let action: ActionKind = toTrash.contains(path) ? .trash : .delete
+      do {
+        try safety.check(url, action: action)
+        guard exists(url) else {
+          gone += 1
+          continue
+        }
+        if action == .trash {
+          var result: NSURL?
+          try FileManager.default.trashItem(at: url, resultingItemURL: &result)
+          if let result { trashed.append(result as URL) }
+          log.info("Trashed \(url.path, privacy: .private)")
+        } else if f.deleteContentsOnly {
+          try removeChildren(of: url)
+          log.info("Emptied \(url.path, privacy: .private)")
+        } else {
+          try FileManager.default.removeItem(at: url)
+          log.info("Deleted \(url.path, privacy: .private)")
+        }
+        freed += path.bytes
+      } catch  where isMissing(error) {
+        gone += 1
+      } catch {
+        log.error("Clean failed \(url.path, privacy: .private): \(error)")
+        failure = failure ?? message(for: error)
+      }
+    }
+    if let failure { return (.failed(message: failure), freed) }
+    if gone == f.paths.count { return (.skipped(reason: "Already gone"), 0) }
+    return (.cleaned(bytes: freed), freed)
+  }
+
+  // Children only, hidden included, each guarded
+  private func removeChildren(of folder: URL) throws {
+    // Listing a link would walk its target
+    if (try? folder.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == true {
+      throw Refusal(message: "Not deleted: the folder is a link.")
+    }
+    let children = try FileManager.default.contentsOfDirectory(
+      at: folder, includingPropertiesForKeys: nil, options: [])
+    for child in children {
+      try safety.check(child, action: .delete)
+      do { try FileManager.default.removeItem(at: child) } catch  where isMissing(error) {}
+    }
+  }
+
+  private func exists(_ url: URL) -> Bool {
+    var info = stat()
+    return lstat(url.path, &info) == 0
+  }
+
+  private func message(for error: any Error) -> String {
+    if error is SafetyViolation { return "Not deleted: Clearly doesn’t touch this location." }
+    if let refusal = error as? Refusal { return refusal.message }
+    if isPermission(error) { return Self.blockedMessage }
+    return error.localizedDescription
+  }
+}
+
+private func isMissing(_ error: any Error) -> Bool {
+  let ns = error as NSError
+  return ns.domain == NSCocoaErrorDomain && ns.code == NSFileNoSuchFileError
+}
+
+private func isPermission(_ error: any Error) -> Bool {
+  let ns = error as NSError
+  if ns.domain == NSCocoaErrorDomain,
+    [NSFileWriteNoPermissionError, NSFileReadNoPermissionError].contains(ns.code)
+  {
+    return true
+  }
+  if ns.domain == NSPOSIXErrorDomain, [EPERM, EACCES].contains(Int32(ns.code)) { return true }
+  if let underlying = ns.userInfo[NSUnderlyingErrorKey] as? any Error {
+    return isPermission(underlying)
+  }
+  return false
+}

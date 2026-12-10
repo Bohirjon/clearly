@@ -1,0 +1,241 @@
+import ClearlyCore
+import ClearlySystem
+import ClearlyTestSupport
+import Foundation
+import Testing
+import os
+
+@testable import ClearlyCleaning
+
+private let blocked =
+  "Couldn’t delete: macOS blocked access. Grant Full Disk Access, then try again."
+
+private func finding(
+  _ id: String, action: ActionKind = .delete, paths: [URL] = [], bytes: Int64 = 10,
+  commands: [CleanCommand] = [], commandBytes: Int64 = 0, inUse: InUseSpec = InUseSpec(),
+  contentsOnly: Bool = false
+) -> Finding {
+  Finding(
+    id: id, title: "Title \(id)", category: .caches, group: "G", safety: .safe,
+    regrowth: .regenerates, action: action, commands: commands, explanation: "e",
+    ifDeleted: "d", paths: paths.map { MeasuredPath(url: $0, bytes: bytes, partial: false) },
+    commandBytes: commandBytes, inUse: inUse, deleteContentsOnly: contentsOnly)
+}
+
+private func exists(_ url: URL) -> Bool {
+  var info = stat()
+  return lstat(url.path, &info) == 0
+}
+
+struct CleanerTests {
+  let home: TempHome
+  let history: HistoryStore
+
+  init() throws {
+    home = try TempHome()
+    history = HistoryStore(fileURL: home.url.appending(path: "state/history.jsonl"))
+  }
+
+  private func cleaner(
+    processes: FakeProcessList = FakeProcessList(), runner: FakeProcessRunner = FakeProcessRunner()
+  ) -> Cleaner {
+    let ctx = ScanContext(
+      home: home.url, processes: processes, apps: FakeInstalledApps(),
+      queries: FakeQueryRunner(), now: Date())
+    return Cleaner(
+      context: ctx, runner: runner, history: history, guard: SafetyGuard(home: home.url))
+  }
+
+  @Test func deletesWholeFinding() async throws {
+    let a = try home.file("Library/Caches/A/data.bin", bytes: 100).deletingLastPathComponent()
+    let b = try home.file("Library/Caches/B/data.bin", bytes: 100).deletingLastPathComponent()
+    let report = await cleaner().clean([finding("f", paths: [a, b])])
+    #expect(report.outcomes["f"] == .cleaned(bytes: 20))
+    #expect(!exists(a) && !exists(b))
+    #expect(exists(home.url.appending(path: "Library/Caches")))
+    #expect(report.trashedURLs.isEmpty)
+  }
+
+  @Test func deleteContentsOnlyKeepsFolder() async throws {
+    let trash = try home.dir(".Trash")
+    try home.file(".Trash/a.txt")
+    try home.file(".Trash/.hidden")
+    try home.file(".Trash/sub/x")
+    let report = await cleaner().clean([finding("t", paths: [trash], contentsOnly: true)])
+    #expect(report.outcomes["t"] == .cleaned(bytes: 10))
+    #expect(exists(trash))
+    #expect(try FileManager.default.contentsOfDirectory(atPath: trash.path).isEmpty)
+  }
+
+  @Test func symlinkRemovedTargetUntouched() async throws {
+    let precious = try home.file("Documents/precious.txt", bytes: 5)
+    let docs = precious.deletingLastPathComponent()
+    let link = try home.symlink("Library/Caches/App/docs", to: docs)
+    let trash = try home.dir(".Trash")
+    let trashLink = try home.symlink(".Trash/docs", to: docs)
+    let report = await cleaner().clean([
+      finding("link", paths: [link]), finding("contents", paths: [trash], contentsOnly: true),
+    ])
+    #expect(report.outcomes["link"] == .cleaned(bytes: 10))
+    #expect(report.outcomes["contents"] == .cleaned(bytes: 10))
+    #expect(!exists(link) && !exists(trashLink))
+    #expect(exists(precious))
+  }
+
+  @Test func symlinkedContentsFolderIsNotFollowed() async throws {
+    let precious = try home.file("Documents/precious.txt", bytes: 5)
+    let link = try home.symlink(".Trash", to: precious.deletingLastPathComponent())
+    let report = await cleaner().clean([finding("t", paths: [link], contentsOnly: true)])
+    guard case .failed = report.outcomes["t"] else {
+      Issue.record("expected failure, got \(String(describing: report.outcomes["t"]))")
+      return
+    }
+    #expect(exists(precious) && exists(link))
+  }
+
+  @Test func vanishedPathIsAlreadyGone() async throws {
+    let gone = home.url.appending(path: "Library/Caches/Gone")
+    let kept = try home.file("Library/Caches/Here/x").deletingLastPathComponent()
+    let report = await cleaner().clean([
+      finding("gone", paths: [gone]), finding("partly", paths: [gone, kept]),
+    ])
+    #expect(report.outcomes["gone"] == .skipped(reason: "Already gone"))
+    #expect(report.outcomes["partly"] == .cleaned(bytes: 10))
+    #expect(!exists(kept))
+  }
+
+  @Test func becameInUseIsSkipped() async throws {
+    let dir = try home.file("Library/Caches/Xcode/x").deletingLastPathComponent()
+    let f = finding("x", paths: [dir], inUse: InUseSpec(processes: ["Xcode"]))
+    let report = await cleaner(processes: FakeProcessList(executables: ["Xcode"])).clean([f])
+    #expect(report.outcomes["x"] == .skipped(reason: "Now in use: Xcode is running"))
+    #expect(exists(dir))
+  }
+
+  @Test func oddCharacterPathsDeleted() async throws {
+    let names = ["Comet Apps [1].localized", "Ünïcødé 日本 é", "*?{a,b}", "it's \"quoted\" $HOME"]
+    let urls = try names.map { try home.file("Library/Caches/\($0)/f").deletingLastPathComponent() }
+    let sibling = try home.file("Library/Caches/Comet Apps 1.localized/f")
+    let report = await cleaner().clean([finding("odd", paths: urls)])
+    #expect(report.outcomes["odd"] == .cleaned(bytes: 40))
+    #expect(urls.allSatisfy { !exists($0) })
+    #expect(exists(sibling))
+  }
+
+  @Test func trashRecordsResultingURL() async throws {
+    let file = try home.file("Downloads/clearly-test-\(UUID().uuidString).dmg", bytes: 3)
+    let report = await cleaner().clean([finding("dmg", action: .trash, paths: [file])])
+    defer { for url in report.trashedURLs { try? FileManager.default.removeItem(at: url) } }
+    #expect(report.outcomes["dmg"] == .cleaned(bytes: 10))
+    #expect(report.trashedURLs.count == 1)
+    #expect(report.trashedURLs.allSatisfy(exists))
+    #expect(report.trashedURLs.first?.lastPathComponent == file.lastPathComponent)
+    #expect(!exists(file))
+  }
+
+  @Test func leftoverCacheIsDeletedNotTrashed() async throws {
+    let id = "com.example.clearly-test-\(UUID().uuidString)"
+    let cache = try home.file("Library/Caches/\(id)/c").deletingLastPathComponent()
+    let support = try home.file("Library/Application Support/\(id)/s").deletingLastPathComponent()
+    let report = await cleaner().clean([finding("left", action: .trash, paths: [cache, support])])
+    defer { for url in report.trashedURLs { try? FileManager.default.removeItem(at: url) } }
+    #expect(report.outcomes["left"] == .cleaned(bytes: 20))
+    #expect(report.trashedURLs.count == 1)
+    #expect(report.trashedURLs.first?.lastPathComponent == id)
+    #expect(!exists(cache) && !exists(support))
+  }
+
+  @Test func commandRunsFixedArgv() async throws {
+    #expect(
+      CleanCommand.simctlDeleteUnavailable.argv == ["xcrun", "simctl", "delete", "unavailable"])
+    #expect(CleanCommand.dockerPruneImages.argv == ["docker", "image", "prune", "-a", "-f"])
+    #expect(CleanCommand.dockerPruneBuildCache.argv == ["docker", "builder", "prune", "-a", "-f"])
+    let ok = CommandResult(exitCode: 0, stdout: "", stderr: "")
+    let runner = FakeProcessRunner(responses: ["docker image prune -a -f": .success(ok)])
+    let f = finding("docker", action: .command, commands: [.dockerPruneImages], commandBytes: 500)
+    let report = await cleaner(runner: runner).clean([f])
+    #expect(runner.calls == ["docker image prune -a -f"])
+    #expect(report.outcomes["docker"] == .cleaned(bytes: 500))
+  }
+
+  @Test func commandFailureReported() async throws {
+    let bad = CommandResult(exitCode: 1, stdout: "", stderr: "daemon not running\n")
+    let runner = FakeProcessRunner(responses: ["docker image prune -a -f": .success(bad)])
+    let f = finding(
+      "docker", action: .command, commands: [.dockerPruneImages, .dockerPruneBuildCache])
+    let report = await cleaner(runner: runner).clean([f])
+    #expect(report.outcomes["docker"] == .failed(message: "daemon not running"))
+    #expect(runner.calls == ["docker image prune -a -f"])
+    let phases = try await history.load().map(\.phase)
+    #expect(phases == [.started, .failed])
+  }
+
+  @Test func historyHasStartedAndFinal() async throws {
+    let dir = try home.file("Library/Caches/A/x").deletingLastPathComponent()
+    let report = await cleaner().clean([finding("a", paths: [dir])])
+    let entries = try await history.load()
+    #expect(entries.map(\.phase) == [.started, .cleaned])
+    #expect(entries.allSatisfy { $0.cleanupID == report.cleanupID && $0.findingID == "a" })
+    #expect(entries.allSatisfy { $0.paths == [dir.path] && $0.action == .delete })
+    #expect(entries.last?.bytes == 10)
+    #expect(entries.first?.title == "Title a")
+  }
+
+  @Test func guardViolationFails() async throws {
+    let docs = try home.file("Documents/x").deletingLastPathComponent()
+    let report = await cleaner().clean([finding("d", paths: [docs])])
+    guard case .failed = report.outcomes["d"] else {
+      Issue.record("expected failure, got \(String(describing: report.outcomes["d"]))")
+      return
+    }
+    #expect(exists(docs))
+  }
+
+  @Test func emptyFromTrashRejectsOutsideTrash() async throws {
+    let inTrash = try home.file(".Trash/a")
+    let outside = try home.file("Library/Caches/A/x")
+    let trash = home.url.appending(path: ".Trash")
+    for url in [outside, trash] {
+      await #expect(throws: SafetyViolation.protected) {
+        try await cleaner().emptyFromTrash([inTrash, url], cleanupID: UUID())
+      }
+    }
+    #expect(exists(inTrash) && exists(outside))
+    #expect(try await history.load().isEmpty)
+  }
+
+  @Test func emptyFromTrashWritesHistory() async throws {
+    let a = try home.file(".Trash/a")
+    let b = try home.file(".Trash/b dir/x").deletingLastPathComponent()
+    let id = UUID()
+    try await cleaner().emptyFromTrash([a, b], cleanupID: id)
+    #expect(!exists(a) && !exists(b))
+    let entries = try await history.load()
+    #expect(entries.map(\.phase) == [.started, .cleaned])
+    #expect(entries.allSatisfy { $0.cleanupID == id && $0.action == .delete })
+    #expect(entries.first?.paths == [a.path, b.path])
+  }
+
+  @Test func onItemCalledPerFindingInOrder() async throws {
+    let seen = OSAllocatedUnfairLock(initialState: [String]())
+    let dirs = try ["c", "a", "b"].map { try home.file("Library/Caches/\($0)/x") }
+    let findings = zip(["c", "a", "b"], dirs).map { finding($0, paths: [$1]) }
+    _ = await cleaner().clean(findings) { id, outcome in
+      seen.withLock { $0.append("\(id):\(outcome == .cleaned(bytes: 10))") }
+    }
+    #expect(seen.withLock { $0 } == ["c:true", "a:true", "b:true"])
+  }
+
+  @Test func permissionErrorHasFDAMessage() async throws {
+    let locked = try home.dir("Library/Caches/Locked")
+    let file = try home.file("Library/Caches/Locked/f")
+    try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: locked.path)
+    defer {
+      try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: locked.path)
+    }
+    let report = await cleaner().clean([finding("p", paths: [file])])
+    #expect(report.outcomes["p"] == .failed(message: blocked))
+    #expect(exists(file))
+    #expect(try await history.load().map(\.phase) == [.started, .failed])
+  }
+}

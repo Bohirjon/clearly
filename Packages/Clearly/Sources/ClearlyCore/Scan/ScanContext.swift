@@ -3,12 +3,12 @@ import Foundation
 
 /// The one place real adapters are assembled for a scan.
 public struct ScanContext: Sendable {
-  let home: URL
+  package let home: URL
   let expander: PathExpander
   let sizes: SizeCalculator
   let inUse: InUseChecker
-  let processes: any ProcessListing
-  let apps: any InstalledAppsProviding
+  package let processes: any ProcessListing
+  package let apps: any InstalledAppsProviding
   let queries: any QueryRunning
   let now: Date
 
