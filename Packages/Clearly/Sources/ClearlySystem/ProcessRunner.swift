@@ -26,11 +26,15 @@ package struct ProcessRunner: ProcessRunning {
   private static func resolve(_ executable: String) throws -> URL {
     let fm = FileManager.default
     if executable.contains("/") {
-      guard fm.isExecutableFile(atPath: executable) else { throw CommandError.notFound(executable) }
+      guard executable.hasPrefix("/"), fm.isExecutableFile(atPath: executable) else {
+        throw CommandError.notFound(executable)
+      }
       return URL(fileURLWithPath: executable)
     }
     let path = ProcessInfo.processInfo.environment["PATH"] ?? ""
-    let dirs = path.split(separator: ":").map(String.init) + extraDirs
+    let dirs =
+      path.split(separator: ":").map(String.init).filter { $0.hasPrefix("/") }
+      + extraDirs
     for dir in dirs {
       let candidate = (dir as NSString).appendingPathComponent(executable)
       if fm.isExecutableFile(atPath: candidate) { return URL(fileURLWithPath: candidate) }
@@ -49,6 +53,9 @@ package struct ProcessRunner: ProcessRunning {
     let errPipe = Pipe()
     process.standardOutput = outPipe
     process.standardError = errPipe
+    let exited = DispatchSemaphore(value: 0)
+    process.terminationHandler = { _ in exited.signal() }
+    let deadline = DispatchTime.now() + seconds
     do { try process.run() } catch { throw CommandError.notFound(name) }
 
     // Drain both pipes concurrently to avoid deadlock
@@ -63,16 +70,13 @@ package struct ProcessRunner: ProcessRunning {
         group.leave()
       }
     }
-    let timedOut = OSAllocatedUnfairLock(initialState: false)
-    let timer = DispatchWorkItem {
-      timedOut.withLock { $0 = true }
-      if process.isRunning { process.terminate() }
+    if exited.wait(timeout: deadline) == .timedOut {
+      process.terminate()
+      if exited.wait(timeout: .now() + 2) == .timedOut { kill(process.processIdentifier, SIGKILL) }
+      throw CommandError.timedOut
     }
-    DispatchQueue.global().asyncAfter(deadline: .now() + seconds, execute: timer)
-    process.waitUntilExit()
-    timer.cancel()
-    group.wait()
-    if timedOut.withLock({ $0 }) { throw CommandError.timedOut }
+    // ponytail: reader threads linger until a grandchild closes the pipes; tree kill needs posix_spawn
+    guard group.wait(timeout: deadline) == .success else { throw CommandError.timedOut }
     return CommandResult(
       exitCode: process.terminationStatus,
       stdout: String(decoding: out.withLock { $0 }, as: UTF8.self),

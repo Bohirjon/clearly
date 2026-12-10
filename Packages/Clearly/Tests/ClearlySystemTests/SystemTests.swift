@@ -10,9 +10,30 @@ import Testing
     #expect(result == CommandResult(exitCode: 0, stdout: "a b\n", stderr: ""))
   }
 
-  @Test func runnerTimesOut() async {
+  private func timedOut(_ exe: String, _ args: [String]) async -> Duration {
+    let clock = ContinuousClock()
+    let start = clock.now
     await #expect(throws: CommandError.timedOut) {
-      try await ProcessRunner().run("/bin/sleep", ["5"], timeout: .milliseconds(300))
+      try await ProcessRunner().run(exe, args, timeout: .milliseconds(300))
+    }
+    return clock.now - start
+  }
+
+  @Test func runnerTimesOut() async {
+    #expect(await timedOut("/bin/sleep", ["5"]) < .seconds(2))
+  }
+
+  @Test func runnerTimesOutWhenGrandchildHoldsPipes() async {
+    #expect(await timedOut("/bin/sh", ["-c", "/bin/sleep 5 & exit 0"]) < .seconds(3))
+  }
+
+  @Test func runnerKillsChildIgnoringTerm() async {
+    #expect(await timedOut("/bin/sh", ["-c", "trap '' TERM; /bin/sleep 5"]) < .seconds(3))
+  }
+
+  @Test func runnerRejectsRelativeExecutable() async {
+    await #expect(throws: CommandError.notFound("bin/echo")) {
+      try await ProcessRunner().run("bin/echo", [], timeout: .seconds(1))
     }
   }
 
