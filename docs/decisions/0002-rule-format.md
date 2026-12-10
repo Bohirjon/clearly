@@ -1,8 +1,7 @@
 # 0002: Cleanup knowledge lives in JSON rule files
 
 ## Context
-New toolchains should be data, not code, so contributors can add them by PR.
-Cases that must read what they matched need logic.
+New toolchains should be data so contributors can add them by PR. Reading-based cases need logic.
 
 ## Decision
 Rules are JSON (`{ "schemaVersion": 1, "rules": [...] }`), bundled in v1.
