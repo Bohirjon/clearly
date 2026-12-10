@@ -86,7 +86,7 @@ struct InUseCheckerTests {
     #expect(checker(now: now).reason(for: InUseSpec(modifiedWithinHours: 24), paths: [dir]) == nil)
   }
 
-  @Test func ownOwnRecentMtimeTriggersWithoutChildren() throws {
+  @Test func ownRecentMtimeTriggersWithoutChildren() throws {
     let home = try TempHome()
     defer { withExtendedLifetime(home) {} }
     let now = Date()
