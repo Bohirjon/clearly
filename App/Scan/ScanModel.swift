@@ -10,6 +10,7 @@ import os
   var area: String?
   var isScanning = false
   var wasCancelled = false
+  var didFail = false
   var scannedAt: Date?
 
   private var task: Task<Void, Never>?
@@ -22,6 +23,8 @@ import os
     progress = (0, 0)
     area = nil
     wasCancelled = false
+    didFail = false
+    scannedAt = nil
     isScanning = true
     Logger.app.info("Scan started")
     let task = Task { await consume() }
@@ -48,13 +51,13 @@ import os
           progress = (completed, total)
           self.area = area
         case .finished:
-          break
+          if !wasCancelled { scannedAt = .now }
         }
       }
     } catch {
       Logger.app.error("Scan failed: \(error)")
+      didFail = true
     }
-    scannedAt = .now
     isScanning = false
     Logger.app.info(
       "Scan ended: \(self.findings.count) findings, cancelled \(self.wasCancelled)")

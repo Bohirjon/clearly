@@ -20,10 +20,66 @@
     "%@ used" : {
 
     },
+    "%@ used · %@ free" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ used · %2$@ free"
+          }
+        }
+      }
+    },
+    "%@. Hide details" : {
+
+    },
+    "%@. Show details" : {
+
+    },
+    "%lld items" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "**If you delete it:** %@" : {
+
+    },
+    "**Why you can’t select it:** %@." : {
+
+    },
+    "About %@ found" : {
+
+    },
+    "At least %@ found" : {
+
+    },
     "Cancel" : {
 
     },
+    "Checked developer tools, caches, apps, leftovers and downloads just now. Caches grow back over time, so a scan every few weeks is plenty." : {
+
+    },
     "Checking %@…" : {
+
+    },
+    "Cleaning opens when the scan finishes" : {
 
     },
     "Clearly" : {
@@ -38,10 +94,31 @@
     "Clearly only connects to the internet to check for updates. You can turn that off in Settings." : {
 
     },
+    "Collapsed" : {
+
+    },
     "Continue without" : {
 
     },
+    "Couldn’t finish the scan. Try again." : {
+
+    },
+    "Expanded" : {
+
+    },
+    "Found so far: %@" : {
+
+    },
+    "Free" : {
+
+    },
+    "Grant Full Disk Access…" : {
+
+    },
     "History" : {
+
+    },
+    "KEEP" : {
 
     },
     "Last cleanup: %@ · freed %@" : {
@@ -57,10 +134,34 @@
     "Let Clearly see your whole disk" : {
 
     },
+    "Nothing worth cleaning right now." : {
+
+    },
+    "Open Docker" : {
+
+    },
     "Open System Settings" : {
 
     },
+    "Other files" : {
+
+    },
+    "REVIEW" : {
+
+    },
     "Ready to scan" : {
+
+    },
+    "Reveal %@ in Finder" : {
+
+    },
+    "Reveal in Finder" : {
+
+    },
+    "Review & clean…" : {
+
+    },
+    "SAFE" : {
 
     },
     "Scan" : {
@@ -72,10 +173,40 @@
     "Scan progress" : {
 
     },
+    "Scan stopped. Some folders weren’t checked." : {
+
+    },
+    "Scanned %@" : {
+
+    },
+    "Scanned just now" : {
+
+    },
     "Scanning…" : {
 
     },
     "See history" : {
+
+    },
+    "Select %@" : {
+
+    },
+    "Selected to clean" : {
+
+    },
+    "Selected: %@" : {
+
+    },
+    "Selected: nothing yet" : {
+
+    },
+    "Some folders are hidden from Clearly. Grant Full Disk Access to see everything." : {
+
+    },
+    "Starting…" : {
+
+    },
+    "System Data is space macOS uses for itself. Clearly can’t remove these yet, but here’s what’s in it." : {
 
     },
     "System Settings › Privacy & Security › **Full Disk Access**" : {
@@ -84,10 +215,19 @@
     "Turn on the switch next to Clearly, then come back here." : {
 
     },
+    "Your Mac looks tidy." : {
+
+    },
     "about %@" : {
 
     },
     "at least %@" : {
+
+    },
+    "info only" : {
+
+    },
+    "waiting" : {
 
     }
   },
