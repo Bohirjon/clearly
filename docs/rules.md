@@ -2,6 +2,8 @@
 
 Rules are JSON files in `Packages/Clearly/Sources/ClearlyCore/Resources/Rules/`. A new toolchain or cache is usually a rule, not code.
 
+**Every new rule needs at least one `references` link** (official docs or the tool's source) that supports the path and what happens when it is deleted. A rule whose path you cannot source does not ship.
+
 A file looks like this:
 
 ```json
@@ -108,6 +110,35 @@ Clearly never touches `com.apple.*` or `group.com.apple.*` items, even when a ru
 ## Overlaps
 
 Each path belongs to exactly one finding. Precedence is specific rule, then detector, then catch-all rule. Between rules, the longer matching path prefix wins. A path that contains or sits inside an already claimed path is dropped from the later finding. A catch-all rule never offers a path that a specific rule's pattern covers, even when that rule found nothing there (so "Other app caches" never offers `~/Library/Caches/JetBrains`).
+
+## Adding a project kind
+
+Old project build folders are found by a detector, not by rules. Its kinds live in `Packages/Clearly/Sources/ClearlyCore/Resources/projects.json`:
+
+```json
+{
+  "schemaVersion": 1,
+  "kinds": [
+    {
+      "id": "rust",
+      "title": "Rust",
+      "markers": ["Cargo.toml"],
+      "folders": ["target"],
+      "ifDeleted": "Cargo rebuilds it on the next `cargo build`."
+    }
+  ]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `id` | Unique name for the kind. |
+| `title` | Shown to the user. |
+| `markers` | File names that mark a project folder. `*.ext` matches by extension, e.g. `*.csproj`. Any one is enough. |
+| `folders` | Build folder names next to the marker file. |
+| `ifDeleted` | What happens after deletion, in plain words. |
+
+A folder is offered only when the project has not been touched for 30 days. Keep `folders` to folders the tool recreates; never put source or user data there. Cite the tool's docs for the folder in the PR. Unlike rules, this file has no validator: if it does not decode, no kinds load, so run `clearly scan --json` and check that your kind shows up.
 
 ## Rules or detectors
 

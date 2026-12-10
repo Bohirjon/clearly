@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Bohirjon/clearly/actions/workflows/ci.yml/badge.svg)](https://github.com/Bohirjon/clearly/actions/workflows/ci.yml)
 
-Clearly is the Mac storage cleaner that tells you why. Every item it finds says what it is, what happens if you delete it, and whether it is safe. Where an item belongs to an app or tool Clearly can check, it makes sure that app or tool is not running before it deletes anything. It starts with developer tools (Xcode, NuGet, Gradle, JetBrains, Android emulators, Docker) and also covers app caches, leftovers from deleted apps, unused apps, old downloads, iPhone backups and the Trash.
+Clearly is the Mac storage cleaner that tells you why. Every item it finds says what it is, what happens if you delete it, and whether it is safe. Where an item belongs to an app or tool Clearly can check, it makes sure that app or tool is not running before it deletes anything. It starts with developer tools (Xcode, NuGet, Gradle, JetBrains, Android emulators, Docker, and the caches of Rust, Python, Maven, PHP, Bun, Deno, CocoaPods, SwiftPM and Carthage) and also covers app caches (Slack, Discord, Adobe), leftovers from deleted apps, unused apps, old downloads, iPhone backups and iPhone and iPad update files, machine-learning model caches, big files and build folders of old projects, and the Trash.
 
 ## What it does
 
@@ -10,6 +10,8 @@ Clearly is the Mac storage cleaner that tells you why. Every item it finds says 
 - Labels each item Safe, Review or Keep, and says whether it comes back on its own, downloads again when needed, or is gone for good.
 - For browser and app caches, apps, emulators and other items with a known owner, checks that the owner is not running, at scan time and again right before deleting. Most developer caches have no such check yet.
 - Sends files you made or installed to the Trash. Deletes caches that regenerate.
+- Lists big files you have not opened or changed in 30 days (600 MB or more by default; change it in Settings, General, Big files). They go to the Trash. Files in Dropbox, Google Drive, OneDrive or Box get a warning, because deleting them removes them from every device.
+- Lists build folders of projects you have not touched in 30 days (`node_modules`, Rust `target`, Python `.venv`, Flutter and Gradle `build`, .NET `bin` and `obj`).
 - Keeps a history of everything it removed.
 
 ## What it does not do
@@ -17,7 +19,7 @@ Clearly is the Mac storage cleaner that tells you why. Every item it finds says 
 - No "speed up your Mac", RAM freeing, malware scanning or upsell nags.
 - No inflated numbers. Sizes are allocated sizes, shown as "about 4.2 GB".
 - No background monitoring, menu bar item or low-space alerts.
-- No duplicate finder, disk treemap or build-folder sweeper.
+- No duplicate finder or disk treemap.
 - Nothing that needs admin rights.
 
 ## Privacy

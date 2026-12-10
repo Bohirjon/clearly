@@ -90,9 +90,9 @@ explained as "temporary files a tool keeps".
   - Python (`Python`): uv, Poetry, conda package cache (`pkgs`).
     Not `pyenv` versions or conda environments (installed software).
   - JavaScript extras: Bun, Deno.
-  - Dart/Flutter (`Flutter`): pub cache.
+  - Dart/Flutter (`Flutter`): pub cache (dropped, no source).
   - Apple: CocoaPods cache, SwiftPM cache, Carthage.
-  - Editors: VS Code and Cursor caches (`CachedData`,
+  - Editors (dropped, no source): VS Code and Cursor caches (`CachedData`,
     `CachedExtensionVSIXs`, `Cache`), not extensions themselves.
   - PHP (`Composer`), Unity cache, Hugging Face cache (`~/.cache/huggingface`,
     **Review**: models can be many GB and slow to download again).
@@ -101,6 +101,9 @@ explained as "temporary files a tool keeps".
     files (`.ipsw`). For chat apps, only folders a source shows are pure
     caches; a folder that may hold the only copy of received media doesn't
     ship *(my call)*.
+    **As shipped:** Microsoft Teams and Zoom dropped (the paths reset the
+    app instead of cleaning a cache); WhatsApp and Telegram dropped (no
+    source for a pure-cache folder).
   - Not Mail attachment downloads: they sit under a `com.apple.*` path, which
     `SafetyGuard` rejects, and the guard is not loosened *(my call)*.
 - Order of work: biggest typical size first. If time runs short, the
