@@ -13,9 +13,9 @@ struct SafetyGuard: Sendable {
   init(
     home: URL, applications: URL = URL(filePath: "/Applications"), currentUID: uid_t = getuid()
   ) {
-    let home = home.standardizedFileURL.pathComponents
+    let home = home.pathComponents
     self.home = home
-    self.applications = applications.standardizedFileURL.pathComponents
+    self.applications = applications.pathComponents
     self.currentUID = currentUID
     let names = [
       "", "Library", "Documents", "Desktop", "Downloads", "Pictures", "Movies", "Music",
@@ -27,9 +27,11 @@ struct SafetyGuard: Sendable {
     }
   }
 
-  // Standardized, never symlink-resolved
+  // Checks the exact path acted on, never symlink-resolved
   func check(_ url: URL, action: ActionKind) throws(SafetyViolation) {
-    let parts = url.standardizedFileURL.pathComponents
+    let parts = url.pathComponents
+    // Kernel resolves .. through links, so refuse rather than normalize
+    if parts.contains(where: { $0 == "." || $0 == ".." }) { throw .protected }
     // Case-folded: APFS is usually case-insensitive
     let folded = parts.map { $0.lowercased() }
     if protected.contains(where: { $0.starts(with: folded) }) { throw .protected }

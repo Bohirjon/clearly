@@ -49,9 +49,18 @@ struct SafetyGuardTests {
 
   @Test func allowsCacheChild() throws {
     try safety.check(url("Library/Caches/com.google.Chrome"), action: .delete)
-    try safety.check(url("Library/Caches/A/../B"), action: .delete)
     try safety.check(url("Downloads/old.dmg"), action: .trash)
     try safety.check(url(".Trash"), action: .delete)
+  }
+
+  @Test func rejectsDotSegments() {
+    for rel in [
+      "Library/Caches/A/../B", "Library/Caches/./A", "Library/Caches/link/../x", "../sibling",
+    ] {
+      #expect(throws: SafetyViolation.protected, "\(rel)") {
+        try safety.check(url(rel), action: .delete)
+      }
+    }
   }
 
   @Test func rejectsOutsideHome() {
@@ -59,9 +68,6 @@ struct SafetyGuardTests {
       #expect(throws: SafetyViolation.outsideHome, "\(path)") {
         try safety.check(URL(filePath: path), action: .delete)
       }
-    }
-    #expect(throws: SafetyViolation.outsideHome) {
-      try safety.check(url("../sibling"), action: .delete)
     }
   }
 

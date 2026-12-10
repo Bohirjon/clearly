@@ -68,9 +68,9 @@ public actor Cleaner {
 
   /// Permanently deletes items this app moved to `~/.Trash`.
   public func emptyFromTrash(_ urls: [URL], cleanupID: UUID) async throws {
-    let trash = home.appending(path: ".Trash").standardizedFileURL.pathComponents
+    let trash = home.appending(path: ".Trash").pathComponents
     for url in urls {
-      let parts = url.standardizedFileURL.pathComponents
+      let parts = url.pathComponents
       guard parts.count > trash.count, parts.starts(with: trash) else {
         throw SafetyViolation.protected
       }
@@ -115,15 +115,7 @@ public actor Cleaner {
       log.error("History write failed: \(error)")
       return .failed(message: "Couldn’t write history: \(error.localizedDescription)")
     }
-    let outcome: CleanOutcome
-    var bytes: Int64 = 0
-    if let reason = inUse.reason(for: f.inUse, paths: f.paths.map(\.url)) {
-      outcome = .skipped(reason: "Now in use: \(reason)")
-    } else if f.action == .command {
-      outcome = await runCommands(f)
-    } else {
-      (outcome, bytes) = removePaths(f, trashed: &trashed)
-    }
+    let (outcome, bytes) = await act(f, trashed: &trashed)
     let final =
       switch outcome {
       case .cleaned(let freed): entry(.cleaned, freed, nil)
@@ -132,6 +124,35 @@ public actor Cleaner {
       }
     do { try await history.append(final) } catch { log.error("History write failed: \(error)") }
     return outcome
+  }
+
+  // Outcome plus bytes freed before any failure
+  private func act(_ f: Finding, trashed: inout [URL]) async -> (CleanOutcome, Int64) {
+    guard let spec = inUseSpec(f) else {
+      return (.failed(message: "Not moved: couldn’t identify the app."), 0)
+    }
+    if let reason = inUse.reason(for: spec, paths: f.paths.map(\.url)) {
+      return (.skipped(reason: "Now in use: \(reason)"), 0)
+    }
+    if f.action == .command { return (await runCommands(f), 0) }
+    return removePaths(f, trashed: &trashed)
+  }
+
+  // Spec 7: apps trashed from outside home must not be running; nil fails closed
+  private func inUseSpec(_ f: Finding) -> InUseSpec? {
+    var spec = f.inUse
+    let homeParts = home.pathComponents
+    for path in f.trashPaths(home: home) {
+      let url = path.url
+      guard !url.pathComponents.starts(with: homeParts),
+        url.lastPathComponent.lowercased().hasSuffix(".app"), exists(url)
+      else { continue }
+      // Read fresh, not via Bundle's per-path cache
+      let plist = NSDictionary(contentsOf: url.appending(path: "Contents/Info.plist"))
+      guard let id = plist?["CFBundleIdentifier"] as? String, !id.isEmpty else { return nil }
+      spec.apps.append(id)
+    }
+    return spec
   }
 
   private func runCommands(_ f: Finding) async -> CleanOutcome {
@@ -198,13 +219,14 @@ public actor Cleaner {
 
   // Children only, hidden included, each guarded
   private func removeChildren(of folder: URL) throws {
-    // Listing a link would walk its target
-    if (try? folder.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == true {
+    // Listing a link walks its target; lstat, as resourceValues can be stale
+    var info = stat()
+    guard lstat(folder.path, &info) == 0, info.st_mode & S_IFMT != S_IFLNK else {
       throw Refusal(message: "Not deleted: the folder is a link.")
     }
-    let children = try FileManager.default.contentsOfDirectory(
-      at: folder, includingPropertiesForKeys: nil, options: [])
-    for child in children {
+    // Names joined to the checked folder URL; the URL API may rewrite /private
+    let names = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+    for child in names.map({ folder.appending(path: $0) }) {
       try safety.check(child, action: .delete)
       do { try FileManager.default.removeItem(at: child) } catch  where isMissing(error) {}
     }

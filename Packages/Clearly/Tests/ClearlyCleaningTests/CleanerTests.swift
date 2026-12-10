@@ -37,13 +37,25 @@ struct CleanerTests {
   }
 
   private func cleaner(
-    processes: FakeProcessList = FakeProcessList(), runner: FakeProcessRunner = FakeProcessRunner()
+    processes: FakeProcessList = FakeProcessList(), runner: FakeProcessRunner = FakeProcessRunner(),
+    applications: URL = URL(filePath: "/Applications")
   ) -> Cleaner {
     let ctx = ScanContext(
       home: home.url, processes: processes, apps: FakeInstalledApps(),
       queries: FakeQueryRunner(), now: Date())
     return Cleaner(
-      context: ctx, runner: runner, history: history, guard: SafetyGuard(home: home.url))
+      context: ctx, runner: runner, history: history,
+      guard: SafetyGuard(home: home.url, applications: applications))
+  }
+
+  // User-owned app bundle with a bundle ID
+  private func app(in dir: TempHome, id: String?) throws -> URL {
+    let app = try dir.dir("Foo.app")
+    let plist: [String: String] = id.map { ["CFBundleIdentifier": $0] } ?? [:]
+    let data = try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
+    try dir.file("Foo.app/Contents/Info.plist")
+    try data.write(to: app.appending(path: "Contents/Info.plist"))
+    return app
   }
 
   @Test func deletesWholeFinding() async throws {
@@ -91,6 +103,56 @@ struct CleanerTests {
       return
     }
     #expect(exists(precious) && exists(link))
+  }
+
+  @Test func swappedContentsFolderWithStaleCacheIsNotFollowed() async throws {
+    let precious = try home.file("Documents/precious.txt", bytes: 5)
+    let folder = try home.file("Library/Developer/DerivedData/x").deletingLastPathComponent()
+    // Scan-time lookup caches isSymbolicLink == false
+    #expect(try folder.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink == false)
+    // Path APIs, so the URL's cached values stay stale
+    try FileManager.default.removeItem(atPath: folder.path)
+    try FileManager.default.createSymbolicLink(
+      atPath: folder.path, withDestinationPath: precious.deletingLastPathComponent().path)
+    let report = await cleaner().clean([finding("d", paths: [folder], contentsOnly: true)])
+    #expect(report.outcomes["d"] == .failed(message: "Not deleted: the folder is a link."))
+    #expect(exists(precious) && exists(folder))
+  }
+
+  @Test func dotSegmentPathIsRefused() async throws {
+    let precious = try home.file("Documents/sub/precious.txt", bytes: 5)
+    try home.symlink("Library/Caches/link", to: precious.deletingLastPathComponent())
+    let sneaky = home.url.appending(path: "Library/Caches/link/../sub/precious.txt")
+    let report = await cleaner().clean([finding("s", paths: [sneaky])])
+    guard case .failed = report.outcomes["s"] else {
+      Issue.record("expected failure, got \(String(describing: report.outcomes["s"]))")
+      return
+    }
+    #expect(exists(precious))
+  }
+
+  @Test func runningAppIsNotTrashed() async throws {
+    let apps = try TempHome()
+    let foo = try app(in: apps, id: "com.example.foo")
+    let running = FakeProcessList(bundleIDs: ["com.example.foo"])
+    let report = await cleaner(processes: running, applications: apps.url)
+      .clean([finding("app", action: .trash, paths: [foo])])
+    defer { for url in report.trashedURLs { try? FileManager.default.removeItem(at: url) } }
+    #expect(report.outcomes["app"] == .skipped(reason: "Now in use: com.example.foo is running"))
+    #expect(exists(foo) && report.trashedURLs.isEmpty)
+  }
+
+  @Test func appWithoutBundleIDIsNotTrashed() async throws {
+    let apps = try TempHome()
+    let foo = try app(in: apps, id: nil)
+    let report = await cleaner(applications: apps.url)
+      .clean([finding("app", action: .trash, paths: [foo])])
+    defer { for url in report.trashedURLs { try? FileManager.default.removeItem(at: url) } }
+    guard case .failed = report.outcomes["app"] else {
+      Issue.record("expected failure, got \(String(describing: report.outcomes["app"]))")
+      return
+    }
+    #expect(exists(foo) && report.trashedURLs.isEmpty)
   }
 
   @Test func vanishedPathIsAlreadyGone() async throws {
@@ -202,6 +264,16 @@ struct CleanerTests {
     }
     #expect(exists(inTrash) && exists(outside))
     #expect(try await history.load().isEmpty)
+  }
+
+  @Test func emptyFromTrashRejectsDotSegments() async throws {
+    let precious = try home.file("Documents/sub/precious.txt")
+    try home.symlink(".Trash/link", to: precious.deletingLastPathComponent())
+    let sneaky = home.url.appending(path: ".Trash/link/../sub/precious.txt")
+    await #expect(throws: SafetyViolation.protected) {
+      try await cleaner().emptyFromTrash([sneaky], cleanupID: UUID())
+    }
+    #expect(exists(precious))
   }
 
   @Test func emptyFromTrashWritesHistory() async throws {
