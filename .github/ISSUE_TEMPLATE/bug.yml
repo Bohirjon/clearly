@@ -33,4 +33,4 @@ body:
     id: diagnostics
     attributes:
       label: Diagnostics
-      description: Help > Copy Diagnostics, then paste here. Paths are already anonymized.
+      description: Help > Copy Diagnostics, then paste here. It lists the Clearly and macOS versions and, for each item found, its rule, category, safety and size. File, folder, device and app names are left out.

@@ -87,7 +87,7 @@ struct DiskInfo: Equatable {
   static let appVersion =
     Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
 
-  // Last scan's findings; home already anonymized
+  // Last scan's findings, names and paths left out
   func copyDiagnostics() {
     let os = ProcessInfo.processInfo.operatingSystemVersion
     var text = Diagnostics.report(
