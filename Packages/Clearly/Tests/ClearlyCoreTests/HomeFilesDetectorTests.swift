@@ -10,10 +10,13 @@ struct HomeFilesDetectorTests {
 
   private func ago(_ days: Double) -> Date { now.addingTimeInterval(-days * 86400) }
 
-  private func run(_ home: TempHome, fullDiskAccess: Bool = true) async -> [Finding] {
+  private func run(
+    _ home: TempHome, fullDiskAccess: Bool = true, opened: [String: Date] = [:]
+  ) async -> [Finding] {
     let ctx = ScanContext(
       home: home.url, processes: FakeProcessList(arguments: []),
       apps: FakeInstalledApps(apps: []), queries: FakeQueryRunner(), now: now,
+      lastOpened: FakeLastOpened(opened), bigFileMinBytes: 1_048_576,
       fullDiskAccess: fullDiskAccess)
     return await HomeFilesDetector().detect(in: ctx)
   }
@@ -149,5 +152,108 @@ struct HomeFilesDetectorTests {
     try home.file("Library/x/recent", modified: ago(1))
     let found = await run(home)
     withExtendedLifetime(home) { #expect(found.count == 1) }
+  }
+
+  @Test func dsStoreDoesntMakeProjectActive() async throws {
+    let home = try TempHome()
+    try oldNode(home)
+    try home.file("code/app/.DS_Store", modified: ago(1))
+    let found = await run(home)
+    withExtendedLifetime(home) { #expect(found.count == 1) }
+  }
+
+  private func big(_ home: TempHome, _ rel: String, bytes: Int = 2_097_152, age: Double = 200)
+    throws
+  {
+    let url = try home.file(rel, modified: ago(age))
+    try Data(repeating: 7, count: bytes).write(to: url)
+    try FileManager.default.setAttributes([.modificationDate: ago(age)], ofItemAtPath: url.path)
+  }
+
+  private func bigFiles(_ found: [Finding]) -> [Finding] {
+    found.filter { $0.category == .bigFiles }
+  }
+
+  @Test func bigOldFileIsFound() async throws {
+    let home = try TempHome()
+    try big(home, "Movies/trip.mov")
+    let found = bigFiles(await run(home))
+    withExtendedLifetime(home) {
+      #expect(found.count == 1)
+      #expect(found[0].id == "bigfile:\(home.url.path)/Movies/trip.mov")
+      #expect(found[0].action == .trash)
+      #expect(found[0].safety == .review)
+      #expect(found[0].sortDate == .distantPast)
+      #expect(found[0].detail == "~/Movies · Never opened")
+      #expect(found[0].explanation.hasPrefix("A video file."))
+    }
+  }
+
+  @Test func smallFileIsSkipped() async throws {
+    let home = try TempHome()
+    try big(home, "Movies/small.mov", bytes: 524_288)
+    let found = bigFiles(await run(home))
+    withExtendedLifetime(home) { #expect(found.isEmpty) }
+  }
+
+  @Test func recentlyOpenedIsSkipped() async throws {
+    let home = try TempHome()
+    try big(home, "Movies/trip.mov")
+    let path = home.url.appendingPathComponent("Movies/trip.mov").path
+    let found = bigFiles(await run(home, opened: [path: ago(3)]))
+    withExtendedLifetime(home) { #expect(found.isEmpty) }
+  }
+
+  @Test func oldOpenedIsListedWithDate() async throws {
+    let home = try TempHome()
+    try big(home, "Movies/trip.mov")
+    let path = home.url.appendingPathComponent("Movies/trip.mov").path
+    let found = bigFiles(await run(home, opened: [path: ago(100)]))
+    withExtendedLifetime(home) {
+      #expect(found.count == 1)
+      #expect(found[0].sortDate == ago(100))
+      #expect(found[0].detail?.contains("Last opened") == true)
+    }
+  }
+
+  @Test func recentlyModifiedIsSkipped() async throws {
+    let home = try TempHome()
+    try big(home, "Movies/trip.mov", age: 3)
+    let found = bigFiles(await run(home))
+    withExtendedLifetime(home) { #expect(found.isEmpty) }
+  }
+
+  @Test func hiddenFileIsNotBig() async throws {
+    let home = try TempHome()
+    try big(home, "Movies/.secret.mov")
+    let found = bigFiles(await run(home))
+    withExtendedLifetime(home) { #expect(found.isEmpty) }
+  }
+
+  @Test func fileInsideNodeModulesIsNotBig() async throws {
+    let home = try TempHome()
+    try home.file("code/app/package.json", modified: ago(1))
+    try home.file("code/app/src/a.js", modified: ago(0))
+    try big(home, "code/app/node_modules/big.bin")
+    let found = await run(home)
+    withExtendedLifetime(home) { #expect(found.isEmpty) }
+  }
+
+  @Test func syncedFolderAddsWarning() async throws {
+    let home = try TempHome()
+    try big(home, "Dropbox/old.zip")
+    try big(home, "Movies/plain.zip")
+    let found = bigFiles(await run(home)).sorted { $0.id < $1.id }
+    withExtendedLifetime(home) {
+      #expect(found.count == 2)
+      #expect(found[0].ifDeleted.contains("other devices"))
+      #expect(!found[1].ifDeleted.contains("other devices"))
+      #expect(found[0].explanation.hasPrefix("An archive."))
+    }
+  }
+
+  @Test func skipsDatalessFiles() {
+    #expect(HomeFilesDetector.isDataless(flags: 0x4000_0000))
+    #expect(!HomeFilesDetector.isDataless(flags: 0))
   }
 }

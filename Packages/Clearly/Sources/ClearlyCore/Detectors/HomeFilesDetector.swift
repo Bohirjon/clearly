@@ -1,4 +1,5 @@
 import Foundation
+import UniformTypeIdentifiers
 
 public struct ProjectKind: Decodable, Sendable {
   let id: String
@@ -32,9 +33,11 @@ public struct HomeFilesDetector: Detector {
 
   private let kinds: [ProjectKind]
   private static let untouchedDays = 30.0
+  private static let syncedPrefixes = ["dropbox", "google drive", "onedrive", "box"]
   private static let keys: [URLResourceKey] = [
     .isDirectoryKey, .isSymbolicLinkKey, .isPackageKey, .volumeIdentifierKey,
     .totalFileAllocatedSizeKey, .fileAllocatedSizeKey, .contentModificationDateKey,
+    .isUbiquitousItemKey,
   ]
 
   public init(kinds: [ProjectKind] = ProjectKind.bundled()) {
@@ -50,9 +53,14 @@ public struct HomeFilesDetector: Detector {
     var builds: [BuildFolder] = []
     // Newest file date per directory, summed up per project below
     var newestByDir: [String: Date] = [:]
+    var bigFiles: [Big] = []
+    let cutoff = ctx.now.addingTimeInterval(-Self.untouchedDays * 86400)
     let completed = Self.walk(
       ctx, kinds: kinds, onBuild: { builds.append($0) },
       onFile: { url, values in
+        // Dotfiles (.DS_Store) are neither big files nor project activity
+        if url.lastPathComponent.hasPrefix(".") { return }
+        Self.noteBig(url, values, ctx, cutoff, into: &bigFiles)
         guard let date = values.contentModificationDate else { return }
         let dir = url.deletingLastPathComponent().path
         if date > newestByDir[dir] ?? .distantPast { newestByDir[dir] = date }
@@ -61,7 +69,6 @@ public struct HomeFilesDetector: Detector {
 
     var projects: [URL: [BuildFolder]] = [:]
     for build in builds { projects[build.url.deletingLastPathComponent(), default: []] += [build] }
-    let cutoff = ctx.now.addingTimeInterval(-Self.untouchedDays * 86400)
     let formatter = RelativeDateTimeFormatter()
     formatter.unitsStyle = .full
 
@@ -92,7 +99,75 @@ public struct HomeFilesDetector: Detector {
           paths: folders.map(\.url).sorted { $0.path < $1.path }.map { ctx.measure($0) },
           detail: detail, sortDate: newest))
     }
+    for file in bigFiles {
+      found.append(Self.bigFinding(file, ctx: ctx, formatter: formatter))
+    }
     return found.sorted { $0.id < $1.id }
+  }
+
+  static func isDataless(flags: UInt32) -> Bool { flags & 0x4000_0000 != 0 }
+
+  private typealias Big = (
+    url: URL, bytes: Int64, modified: Date?, lastOpened: Date?, synced: Bool
+  )
+
+  // Collects an old, large, local file
+  private static func noteBig(
+    _ url: URL, _ values: URLResourceValues, _ ctx: ScanContext, _ cutoff: Date,
+    into list: inout [Big]
+  ) {
+    let size = Int64(values.totalFileAllocatedSize ?? values.fileAllocatedSize ?? 0)
+    guard size >= ctx.bigFileMinBytes else { return }
+    if let modified = values.contentModificationDate, modified > cutoff { return }
+    let opened = ctx.lastOpened.lastOpened(url)
+    if let opened, opened > cutoff { return }
+    var info = stat()
+    guard lstat(url.path, &info) == 0, !isDataless(flags: info.st_flags) else { return }
+    let first = url.path.dropFirst(ctx.home.path.count + 1).split(separator: "/").first ?? ""
+    let synced =
+      values.isUbiquitousItem == true
+      || syncedPrefixes.contains { first.lowercased().hasPrefix($0) }
+    list.append((url, size, values.contentModificationDate, opened, synced))
+  }
+
+  private static func bigFinding(
+    _ file: Big, ctx: ScanContext, formatter: RelativeDateTimeFormatter
+  ) -> Finding {
+    let folder = tilde(file.url.deletingLastPathComponent(), home: ctx.home)
+    let detail =
+      file.lastOpened.map {
+        folder + " · "
+          + String(
+            localized: "Last opened \(formatter.localizedString(for: $0, relativeTo: ctx.now))")
+      } ?? folder + " · " + String(localized: "Never opened")
+    var ifDeleted = String(
+      localized: "It goes to the Trash. You can put it back until you empty the Trash.")
+    if file.synced {
+      ifDeleted +=
+        " " + String(localized: "This folder syncs, so it's also removed from your other devices.")
+    }
+    return Finding(
+      id: "bigfile:\(file.url.path)", title: file.url.lastPathComponent, category: .bigFiles,
+      group: String(localized: "Big files"), safety: .review, regrowth: .gone, action: .trash,
+      explanation: kindText(file.url) + " "
+        + String(localized: "Clearly doesn't know what's in it."),
+      ifDeleted: ifDeleted, paths: [ctx.measure(file.url)], detail: detail,
+      sortDate: file.lastOpened ?? .distantPast)
+  }
+
+  private static func kindText(_ url: URL) -> String {
+    let ext = url.pathExtension.lowercased()
+    let type = UTType(filenameExtension: ext)
+    if ext == "pkg" { return String(localized: "An installer.") }
+    if let type {
+      if type.conforms(to: .movie) || type.conforms(to: .video) {
+        return String(localized: "A video file.")
+      }
+      if type.conforms(to: .diskImage) { return String(localized: "A disk image.") }
+      if type.conforms(to: .archive) { return String(localized: "An archive.") }
+      if type.conforms(to: .audio) { return String(localized: "An audio file.") }
+    }
+    return String(localized: "A file.")
   }
 
   private static func tilde(_ url: URL, home: URL) -> String {
