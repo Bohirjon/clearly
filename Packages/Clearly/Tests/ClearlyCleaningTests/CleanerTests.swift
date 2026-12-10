@@ -106,6 +106,33 @@ struct CleanerTests {
     #expect(!exists(old) && !exists(backup))
   }
 
+  @Test func appleChildIsLeftAndRestIsCleaned() async throws {
+    let trash = try home.dir(".Trash")
+    for name in ["a", "com.apple.x.plist", "m", "z"] { try home.file(".Trash/\(name)") }
+    let report = await cleaner().clean([finding("t", paths: [trash], contentsOnly: true)])
+    #expect(
+      report.outcomes["t"]
+        == .failed(message: "Partly cleaned: left 1 Apple item Clearly doesn’t touch."))
+    #expect(
+      try FileManager.default.contentsOfDirectory(atPath: trash.path) == ["com.apple.x.plist"])
+  }
+
+  @Test func emptyFromTrashLeavesAppleItemsAndEmptiesRest() async throws {
+    let a = try home.file(".Trash/a")
+    let apple = try home.file(".Trash/com.apple.y")
+    let b = try home.file(".Trash/b")
+    await #expect(throws: (any Error).self) {
+      try await cleaner().emptyFromTrash([a, apple, b], cleanupID: UUID())
+    }
+    do {
+      try await cleaner().emptyFromTrash([apple], cleanupID: UUID())
+    } catch {
+      #expect(
+        error.localizedDescription == "Partly emptied: left 1 Apple item Clearly doesn’t touch.")
+    }
+    #expect(!exists(a) && !exists(b) && exists(apple))
+  }
+
   @Test func symlinkRemovedTargetUntouched() async throws {
     let precious = try home.file("Documents/precious.txt", bytes: 5)
     let docs = precious.deletingLastPathComponent()

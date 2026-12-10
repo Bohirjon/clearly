@@ -21,7 +21,10 @@ public actor Cleaner {
   static let blockedMessage =
     "Couldn’t delete: macOS blocked access. Grant Full Disk Access, then try again."
 
-  private struct Refusal: Error { let message: String }
+  private struct Refusal: LocalizedError {
+    let message: String
+    var errorDescription: String? { message }
+  }
 
   private let home: URL
   private let inUse: InUseChecker
@@ -78,12 +81,14 @@ public actor Cleaner {
   /// Permanently deletes items this app moved to `~/.Trash`.
   public func emptyFromTrash(_ urls: [URL], cleanupID: UUID) async throws {
     let trash = home.appending(path: ".Trash").pathComponents
+    var apple: Set<URL> = []
     for url in urls {
       let parts = url.pathComponents
       guard parts.count > trash.count, parts.starts(with: trash) else {
         throw SafetyViolation.protected
       }
-      try safety.check(url, action: .delete)
+      // Apple items stay; any other refusal stops the whole batch
+      do { try safety.check(url, action: .delete) } catch .appleItem { apple.insert(url) }
     }
     func entry(_ phase: HistoryEntry.Phase, _ note: String? = nil) -> HistoryEntry {
       HistoryEntry(
@@ -93,7 +98,7 @@ public actor Cleaner {
     }
     try await history.append(entry(.started))
     var failure: (any Error)?
-    for url in urls where exists(url) {
+    for url in urls where exists(url) && !apple.contains(url) {
       do {
         try FileManager.default.removeItem(at: url)
         log.info("Emptied \(url.path, privacy: .private)")
@@ -101,6 +106,9 @@ public actor Cleaner {
         log.error("Empty failed \(url.path, privacy: .private): \(error)")
         failure = failure ?? error
       }
+    }
+    if failure == nil, !apple.isEmpty {
+      failure = Refusal(message: "Partly emptied: \(Self.appleLeft(apple.count))")
     }
     if let failure {
       try? await history.append(entry(.failed, message(for: failure)))
@@ -238,8 +246,12 @@ public actor Cleaner {
           toTrashBytes += path.bytes
           log.info("Trashed \(url.path, privacy: .private)")
         } else if f.deleteContentsOnly {
-          try removeChildren(of: url, keeping: trashed)
+          let left = try removeChildren(of: url, keeping: trashed)
           log.info("Emptied \(url.path, privacy: .private)")
+          if left > 0 {
+            failure = failure ?? "Partly cleaned: \(Self.appleLeft(left))"
+            continue
+          }
         } else {
           try FileManager.default.removeItem(at: url)
           log.info("Deleted \(url.path, privacy: .private)")
@@ -258,7 +270,8 @@ public actor Cleaner {
   }
 
   // Children only, hidden included, each guarded; kept items stay
-  private func removeChildren(of folder: URL, keeping kept: [URL]) throws {
+  // Returns how many Apple items were left
+  private func removeChildren(of folder: URL, keeping kept: [URL]) throws -> Int {
     // Listing a link walks its target; lstat, as resourceValues can be stale
     var info = stat()
     guard lstat(folder.path, &info) == 0, info.st_mode & S_IFMT != S_IFLNK else {
@@ -268,11 +281,20 @@ public actor Cleaner {
     let names = try FileManager.default.contentsOfDirectory(atPath: folder.path)
     // By file identity, so path spelling can't matter
     let keep = Set(kept.compactMap(fileID))
+    var apple = 0
     for child in names.map({ folder.appending(path: $0) }) {
       if let id = fileID(child), keep.contains(id) { continue }
-      try safety.check(child, action: .delete)
+      do { try safety.check(child, action: .delete) } catch .appleItem {
+        apple += 1
+        continue
+      }
       do { try FileManager.default.removeItem(at: child) } catch  where isMissing(error) {}
     }
+    return apple
+  }
+
+  private static func appleLeft(_ count: Int) -> String {
+    "left \(count) Apple \(count == 1 ? "item" : "items") Clearly doesn’t touch."
   }
 
   private func fileID(_ url: URL) -> String? {
