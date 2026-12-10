@@ -1,0 +1,95 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ free" : {
+
+    },
+    "%@ of %@ used" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@ used"
+          }
+        }
+      }
+    },
+    "%@ total" : {
+
+    },
+    "%@ used" : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Checking %@…" : {
+
+    },
+    "Clearly" : {
+
+    },
+    "Clearly looks through developer tools, caches, apps you don’t use, leftovers and downloads. Nothing is deleted until you’ve reviewed it." : {
+
+    },
+    "Clearly needs Full Disk Access to find caches, app leftovers and backups in protected folders. It only reads file names and sizes, and never deletes anything without asking." : {
+
+    },
+    "Clearly only connects to the internet to check for updates. You can turn that off in Settings." : {
+
+    },
+    "Continue without" : {
+
+    },
+    "History" : {
+
+    },
+    "Last cleanup: %@ · freed %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Last cleanup: %1$@ · freed %2$@"
+          }
+        }
+      }
+    },
+    "Let Clearly see your whole disk" : {
+
+    },
+    "Open System Settings" : {
+
+    },
+    "Ready to scan" : {
+
+    },
+    "Scan" : {
+
+    },
+    "Scan again" : {
+
+    },
+    "Scan progress" : {
+
+    },
+    "Scanning…" : {
+
+    },
+    "See history" : {
+
+    },
+    "System Settings › Privacy & Security › **Full Disk Access**" : {
+
+    },
+    "Turn on the switch next to Clearly, then come back here." : {
+
+    },
+    "about %@" : {
+
+    },
+    "at least %@" : {
+
+    }
+  },
+  "version" : "1.0"
+}
