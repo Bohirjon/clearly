@@ -15,7 +15,9 @@ struct SizeCalculatorTests {
       return SizeCalculator().measure(url)
     }
     task.cancel()
-    #expect(await task.value.bytes < 200 * 8_000 / 2)
+    let result = await task.value
+    #expect(result.bytes < 200 * 8_000 / 2)
+    #expect(result.partial)
   }
 
   @Test func sumsFilesRecursively() throws {
