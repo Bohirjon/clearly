@@ -30,51 +30,6 @@
       ]
     },
     {
-      "id": "teams.cache",
-      "title": "Microsoft Teams cache",
-      "category": "caches",
-      "group": "Microsoft Teams",
-      "paths": [
-        "~/Library/Containers/com.microsoft.teams2",
-        "~/Library/Group Containers/UBF8T346G9.com.microsoft.teams"
-      ],
-      "safety": "safe",
-      "regrowth": "regenerates",
-      "action": "delete",
-      "explanation": "Temporary files the new Microsoft Teams keeps on your Mac. Your chats and files stay in your account online.",
-      "ifDeleted": "Teams opens slower the first time while it rebuilds these files, and may ask you to sign in again.",
-      "inUse": {
-        "apps": [
-          "com.microsoft.teams2"
-        ]
-      },
-      "references": [
-        "https://learn.microsoft.com/en-us/troubleshoot/microsoftteams/teams-administration/clear-teams-cache"
-      ]
-    },
-    {
-      "id": "zoom.data",
-      "title": "Zoom saved data",
-      "category": "caches",
-      "group": "Zoom",
-      "paths": [
-        "~/Library/Application Support/zoom.us/data"
-      ],
-      "safety": "review",
-      "regrowth": "regenerates",
-      "action": "delete",
-      "explanation": "Settings and saved data Zoom keeps on your Mac. Your recordings in the Documents folder are not touched.",
-      "ifDeleted": "Zoom may sign you out and forget some settings and virtual backgrounds.",
-      "inUse": {
-        "apps": [
-          "us.zoom.xos"
-        ]
-      },
-      "references": [
-        "https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0058835"
-      ]
-    },
-    {
       "id": "discord.cache",
       "title": "Discord cache",
       "category": "caches",
@@ -133,11 +88,11 @@
       "paths": [
         "~/Library/iTunes/iPhone Software Updates"
       ],
-      "safety": "safe",
-      "regrowth": "redownloads",
+      "safety": "review",
+      "regrowth": "gone",
       "action": "delete",
-      "explanation": "Update files your Mac downloaded when it updated or restored a iPhone.",
-      "ifDeleted": "Your iPhone is not affected. The Mac downloads the file again if you restore to that version.",
+      "explanation": "Update files your Mac downloaded when it updated or restored an iPhone.",
+      "ifDeleted": "Finder downloads the current version when it needs one. An older version you kept on purpose can't be downloaded again.",
       "references": [
         "https://discussions.apple.com/thread/251541330"
       ]
@@ -150,11 +105,11 @@
       "paths": [
         "~/Library/iTunes/iPad Software Updates"
       ],
-      "safety": "safe",
-      "regrowth": "redownloads",
+      "safety": "review",
+      "regrowth": "gone",
       "action": "delete",
-      "explanation": "Update files your Mac downloaded when it updated or restored a iPad.",
-      "ifDeleted": "Your iPad is not affected. The Mac downloads the file again if you restore to that version.",
+      "explanation": "Update files your Mac downloaded when it updated or restored an iPad.",
+      "ifDeleted": "Finder downloads the current version when it needs one. An older version you kept on purpose can't be downloaded again.",
       "references": [
         "https://discussions.apple.com/thread/251541330"
       ]
