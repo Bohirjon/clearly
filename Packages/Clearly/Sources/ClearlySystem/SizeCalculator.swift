@@ -7,10 +7,11 @@ public struct SizeCalculator: Sendable {
   private static let keys: [URLResourceKey] = [
     .totalFileAllocatedSizeKey, .fileAllocatedSizeKey, .isSymbolicLinkKey,
   ]
+  private static let keySet = Set(keys)
 
   public func measure(_ url: URL) -> (bytes: Int64, partial: Bool) {
     let fm = FileManager.default
-    guard let root = try? url.resourceValues(forKeys: Set(Self.keys)) else {
+    guard let root = try? url.resourceValues(forKeys: Self.keySet) else {
       // Dangling or missing path
       return (0, false)
     }
@@ -26,12 +27,20 @@ public struct SizeCalculator: Sendable {
         partial = true
         return true
       })
-    while let item = enumerator?.nextObject() as? URL {
-      guard let values = try? item.resourceValues(forKeys: Set(Self.keys)) else {
-        partial = true
-        continue
+    // Pool per entry keeps memory flat
+    var more = true
+    while more {
+      autoreleasepool {
+        guard let item = enumerator?.nextObject() as? URL else {
+          more = false
+          return
+        }
+        if let values = try? item.resourceValues(forKeys: Self.keySet) {
+          total += Self.size(of: values)
+        } else {
+          partial = true
+        }
       }
-      total += Self.size(of: values)
     }
     return (total, partial)
   }
