@@ -15,6 +15,8 @@ public struct AppLeftoversDetector: Detector {
   private struct KnownApps: Decodable {
     let folders: [String: String]
     let vendors: [String: [String]]
+    let appleSkipPrefixes: [String]
+    let keepPrefixes: [String]
   }
 
   private struct Group {
@@ -43,9 +45,13 @@ public struct AppLeftoversDetector: Detector {
         ].compactMap { $0?.lowercased() }
       })
 
+    // Vendor and product of each non-Apple app
+    let vendorPairs = Set(apps.filter { !$0.isApple }.map { Self.firstTwo($0.bundleID) })
+
     func installed(_ name: String) -> Bool {
       let n = name.lowercased()
       return names.contains(n) || bundleIDs.contains { n.hasPrefix($0 + ".") }
+        || (n.filter { $0 == "." }.count >= 2 && vendorPairs.contains(Self.firstTwo(n)))
     }
 
     var groups: [String: Group] = [:]
@@ -67,7 +73,8 @@ public struct AppLeftoversDetector: Detector {
           // Vendor folder stays while any of its apps is installed
           let inUse = prefixes.contains { p in
             bundleIDs.contains {
-              p.hasSuffix(".") ? $0.hasPrefix(p.lowercased()) : $0 == p.lowercased()
+              let p = p.lowercased()
+              return p.hasSuffix(".") ? $0.hasPrefix(p) : ($0 == p || $0.hasPrefix(p + "."))
             }
           }
           if inUse { continue }
@@ -75,7 +82,13 @@ public struct AppLeftoversDetector: Detector {
           title = Self.lastComponent(name)
         } else {
           let stripped = Self.strip(name)
-          if stripped.lowercased().hasPrefix("com.apple.") { continue }
+          let lower = stripped.lowercased()
+          if Self.isApple(name.lowercased()) || Self.isApple(lower)
+            || known.appleSkipPrefixes.contains(where: { lower.hasPrefix($0) })
+            || known.keepPrefixes.contains(where: { lower.hasPrefix($0) })
+          {
+            continue
+          }
           if let (display, bundleID) = folderMap[stripped.lowercased()] {
             if installed(stripped) || installed(bundleID) { continue }
             key = bundleID
@@ -111,16 +124,31 @@ public struct AppLeftoversDetector: Detector {
     }.sorted { $0.id < $1.id }
   }
 
-  // Leading team ID and group. prefixes
+  // Team IDs and group prefixes, in any order
   private static func strip(_ name: String) -> String {
     var n = name
-    if n.count > 11, let dot = n.firstIndex(of: "."), n.distance(from: n.startIndex, to: dot) == 10,
-      n[..<dot].allSatisfy({ $0.isUppercase || $0.isNumber })
-    {
-      n = String(n[n.index(after: dot)...])
+    while true {
+      if n.hasPrefix("group.") {
+        n.removeFirst(6)
+      } else if n.hasPrefix("groups.") {
+        n.removeFirst(7)
+      } else if n.count > 11, n[n.index(n.startIndex, offsetBy: 10)] == ".",
+        n.prefix(10).allSatisfy({ ($0.isASCII && $0.isUppercase) || $0.isNumber })
+      {
+        n.removeFirst(11)
+      } else {
+        return n
+      }
     }
-    if n.hasPrefix("group.") { n = String(n.dropFirst(6)) }
-    return n
+  }
+
+  // com.apple. at a component boundary
+  private static func isApple(_ lower: String) -> Bool {
+    lower.hasPrefix("com.apple.") || lower.contains(".com.apple.")
+  }
+
+  private static func firstTwo(_ id: String) -> String {
+    id.lowercased().split(separator: ".").prefix(2).joined(separator: ".")
   }
 
   private static func lastComponent(_ name: String) -> String {
@@ -131,7 +159,7 @@ public struct AppLeftoversDetector: Detector {
     guard let url = Bundle.module.url(forResource: "known-apps", withExtension: "json"),
       let data = try? Data(contentsOf: url),
       let known = try? JSONDecoder().decode(KnownApps.self, from: data)
-    else { return KnownApps(folders: [:], vendors: [:]) }
+    else { return KnownApps(folders: [:], vendors: [:], appleSkipPrefixes: [], keepPrefixes: []) }
     return known
   }
 }

@@ -156,4 +156,70 @@ struct AppLeftoversDetectorTests {
       #expect(found[0].bytes < 100_000)
     }
   }
+
+  private func ids(_ paths: [String], apps: [InstalledApp] = []) async throws -> [String] {
+    let home = try TempHome()
+    for p in paths { try home.file("Library/\(p)/data", bytes: 100) }
+    let found = await run(home, apps: apps)
+    return withExtendedLifetime(home) { found.map(\.id) }
+  }
+
+  @Test func appleNonPrefixedFoldersIgnored() async throws {
+    let found = try await ids([
+      "Group Containers/243LU875E5.groups.com.apple.podcasts",
+      "Group Containers/group.is.workflow.my.app",
+      "Group Containers/group.is.workflow.shortcuts",
+    ])
+    #expect(found.isEmpty)
+  }
+
+  @Test func stripsPrefixesRepeatedly() async throws {
+    let found = try await ids([
+      "Group Containers/group.W5364U7YZB.io.tailscale.shared",
+      "Group Containers/W5364U7YZB.group.com.foo.Two",
+      "Group Containers/W5364U7YZB.groups.com.foo.Three",
+    ])
+    #expect(
+      Set(found) == [
+        "leftovers:io.tailscale.shared", "leftovers:com.foo.Two", "leftovers:com.foo.Three",
+      ])
+    let kept = try await ids(
+      ["Group Containers/group.W5364U7YZB.io.tailscale.shared"],
+      apps: [app("io.tailscale.ipn.macsys", file: "Tailscale.app")])
+    #expect(kept.isEmpty)
+  }
+
+  @Test func siblingIDsOfInstalledVendorIgnored() async throws {
+    let outlook = app("com.microsoft.Outlook", file: "Microsoft Outlook.app")
+    let kept = try await ids(
+      [
+        "Group Containers/UBF8T346G9.com.microsoft.oneauth",
+        "Group Containers/UBF8T346G9.group.com.microsoft.shared",
+        "Preferences/com.microsoft.autoupdate2.plist",
+      ], apps: [outlook])
+    #expect(kept.isEmpty)
+    let perplexity = try await ids(
+      ["Group Containers/group.ai.perplexity.app"],
+      apps: [app("ai.perplexity.mac", file: "Perplexity.app")])
+    #expect(perplexity.isEmpty)
+    let other = try await ids(["Caches/com.hnc.Discord"], apps: [outlook])
+    #expect(other == ["leftovers:com.hnc.Discord"])
+  }
+
+  @Test func keepPrefixesNeverFlagged() async throws {
+    let found = try await ids([
+      "Preferences/com.android.Emulator.plist", "Caches/jetbrains.db.252",
+      "Caches/com.electron.dockerdesktop",
+    ])
+    #expect(found.isEmpty)
+  }
+
+  @Test func broaderVendorMatching() async throws {
+    let google = try await ids(
+      ["Application Support/Google"], apps: [app("com.google.android.studio", file: "AS.app")])
+    #expect(google.isEmpty)
+    let brave = try await ids(
+      ["Application Support/BraveSoftware"], apps: [app("com.brave.Browser.beta", file: "B.app")])
+    #expect(brave.isEmpty)
+  }
 }

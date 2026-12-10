@@ -13,8 +13,10 @@
   },
   "vendors": {
     "BraveSoftware": ["com.brave.Browser"],
-    "Google": ["com.google.Chrome"],
+    "Google": ["com.google."],
     "JetBrains": ["com.jetbrains."],
     "UBF8T346G9.Office": ["com.microsoft."]
-  }
+  },
+  "appleSkipPrefixes": ["is.workflow."],
+  "keepPrefixes": ["com.android.", "jetbrains.", "com.electron."]
 }
