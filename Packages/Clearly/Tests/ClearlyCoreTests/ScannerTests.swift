@@ -130,6 +130,19 @@ struct ScannerTests {
     }
   }
 
+  @Test func dotCacheCatchAllYieldsToUv() async throws {
+    let home = try TempHome()
+    try home.file(".cache/uv/a", bytes: 1000)
+    try home.file(".cache/tool/a", bytes: 1000)
+    let uv = rule("python.uv", ["~/.cache/uv"])
+    let dot = rule("caches.dot-cache", ["~/.cache/*"], each: true, catchAll: true)
+    let found = findings(await events(try scanner(home, [dot, uv])))
+    withExtendedLifetime(home) {
+      #expect(names(found, "python.uv") == ["uv"])
+      #expect(names(found, "caches.dot-cache") == ["tool"])
+    }
+  }
+
   @Test func catchAllSkipsWhatSpecificRulesCover() async throws {
     let home = try TempHome()
     try home.file("Library/Caches/Google/Other/f", bytes: 1000)

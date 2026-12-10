@@ -135,6 +135,26 @@
       "inUse": {
         "ownerAppRunning": true
       }
+    },
+    {
+      "id": "caches.dot-cache",
+      "title": "Other tool caches",
+      "category": "caches",
+      "group": "Command-line tools",
+      "paths": [
+        "~/.cache/*"
+      ],
+      "safety": "safe",
+      "regrowth": "regenerates",
+      "action": "delete",
+      "explanation": "Temporary files a command-line tool keeps so it runs faster.",
+      "ifDeleted": "The tool makes them again when it needs them.",
+      "granularity": "each",
+      "minSizeMB": 50,
+      "catchAll": true,
+      "references": [
+        "https://specifications.freedesktop.org/basedir/latest/"
+      ]
     }
   ]
 }
