@@ -6,6 +6,7 @@ let package = Package(
   defaultLocalization: "en",
   platforms: [.macOS(.v14)],
   products: [
+    .library(name: "ClearlySystem", targets: ["ClearlySystem"]),
     .library(name: "ClearlyCore", targets: ["ClearlyCore"]),
     .library(name: "ClearlyCleaning", targets: ["ClearlyCleaning"]),
   ],

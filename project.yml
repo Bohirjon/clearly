@@ -25,6 +25,8 @@ targets:
         ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: YES
     dependencies:
       - package: Clearly
+        product: ClearlySystem
+      - package: Clearly
         product: ClearlyCore
       - package: Clearly
         product: ClearlyCleaning
