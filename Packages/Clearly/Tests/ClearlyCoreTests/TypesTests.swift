@@ -70,3 +70,23 @@ private let specJSON = """
   #expect(finding.bytes == 35)
   #expect(finding.partiallyMeasured)
 }
+
+@Test func bigFilesCategoryIsLast() {
+  #expect(Category.allCases.last == .bigFiles)
+  #expect(Category.bigFiles.title == "Big files")
+}
+
+@Test func displayOrderPutsOldestFirstThenLargest() {
+  func f(_ id: String, _ bytes: Int64, _ date: Date?) -> Finding {
+    Finding(
+      id: id, title: id, category: .bigFiles, group: "g", safety: .review,
+      regrowth: .gone, action: .trash, explanation: "", ifDeleted: "",
+      paths: [MeasuredPath(url: URL(filePath: "/x/\(id)"), bytes: bytes, partial: false)],
+      sortDate: date)
+  }
+  let old = Date(timeIntervalSince1970: 0)
+  let new = Date(timeIntervalSince1970: 1000)
+  let order = [f("a", 5, new), f("b", 1, .distantPast), f("c", 9, nil), f("d", 7, old)]
+    .displayOrder().map(\.id)
+  #expect(order == ["b", "d", "a", "c"])
+}
