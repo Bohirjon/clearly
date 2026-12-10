@@ -144,11 +144,11 @@
       "paths": [
         "~/.cache/*"
       ],
-      "safety": "safe",
-      "regrowth": "regenerates",
+      "safety": "review",
+      "regrowth": "redownloads",
       "action": "delete",
       "explanation": "Temporary files a command-line tool keeps so it runs faster.",
-      "ifDeleted": "The tool makes them again when it needs them.",
+      "ifDeleted": "The tool makes or downloads them again when it needs them. Some tools keep large models here that take a while to download.",
       "granularity": "each",
       "minSizeMB": 50,
       "catchAll": true,

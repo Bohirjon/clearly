@@ -178,6 +178,7 @@ private func problems(_ data: Data) -> [RuleProblem] { problems([("t.json", data
   @Test func dotCacheCatchAllIsBundled() throws {
     let r = try #require(RuleCatalog.bundled().rules.first { $0.id == "caches.dot-cache" })
     #expect(r.paths == ["~/.cache/*"] && r.catchAll && r.granularity == .each)
-    #expect(r.minSizeMB == 50 && r.safety == .safe && !r.references.isEmpty)
+    #expect(r.minSizeMB == 50 && r.safety == .review && r.regrowth == .redownloads
+      && !r.references.isEmpty)
   }
 }
