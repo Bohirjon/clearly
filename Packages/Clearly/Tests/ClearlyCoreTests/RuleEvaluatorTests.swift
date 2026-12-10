@@ -108,6 +108,18 @@ struct RuleEvaluatorTests {
     }
   }
 
+  @Test func excludeAppleDropsUnprefixedAppleCaches() throws {
+    let home = try TempHome()
+    for name in ["CloudKit", "geoservices", "FamilyCircle", "GameKit", "PassKit", "org.other"] {
+      try home.file("c/\(name)/f", bytes: 100_000)
+    }
+    let found = RuleEvaluator().evaluate(
+      rule(["~/c/*"], granularity: .each, excludeApple: true), in: context(home))
+    withExtendedLifetime(home) {
+      #expect(found.map(\.title) == ["Test — org.other"])
+    }
+  }
+
   @Test func ownerAppRunningBecomesKeepPerMatch() throws {
     let home = try TempHome()
     try home.file("c/com.run.app/f", bytes: 100_000)

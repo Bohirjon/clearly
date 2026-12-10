@@ -45,7 +45,7 @@ Unknown keys are errors, so a typo fails validation instead of being ignored.
 | `deleteContentsOnly` | bool | `false` | Delete what is inside, keep the folder. |
 | `minAgeDays` | int | `0` | For `each`: skip matches modified more recently than this. |
 | `minSizeMB` | int | `0` | For `each`: skip matches smaller than this (allocated size). |
-| `excludeApple` | bool | `false` | Skip matches named `com.apple.*` or `group.com.apple.*`. |
+| `excludeApple` | bool | `false` | Skip matches named `com.apple.*` or `group.com.apple.*`, and Apple folders without that prefix (`appleCacheNames` in `known-apps.json`, such as `CloudKit`). |
 | `catchAll` | bool | `false` | Lowest precedence, for broad rules like "Other app caches". |
 | `references` | array of string | `[]` | Links that back up the rule. |
 | `inUse` | object | `{}` | In-use checks, see below. |

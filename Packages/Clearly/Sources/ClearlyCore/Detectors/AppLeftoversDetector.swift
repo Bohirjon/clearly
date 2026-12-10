@@ -17,11 +17,13 @@ public struct AppLeftoversDetector: Detector {
   // Folders where plain files are expected
   private static let fileFolders: Set<String> = ["Preferences", "HTTPStorages"]
 
-  private struct KnownApps: Decodable {
+  struct KnownApps: Decodable {
     let folders: [String: String]
     let vendors: [String: [String]]
     let appleSkipPrefixes: [String]
     let keepPrefixes: [String]
+    // Apple caches without a com.apple. prefix
+    let appleCacheNames: [String]
   }
 
   private struct Group {
@@ -172,14 +174,18 @@ public struct AppLeftoversDetector: Detector {
     name.split(separator: ".").last.map(String.init) ?? name
   }
 
-  private static func loadKnown() -> KnownApps {
+  static func loadKnown() -> KnownApps {
     guard let url = Bundle.module.url(forResource: "known-apps", withExtension: "json"),
       let data = try? Data(contentsOf: url),
       let known = try? JSONDecoder().decode(KnownApps.self, from: data)
-    else { return KnownApps(folders: [:], vendors: [:], appleSkipPrefixes: [], keepPrefixes: []) }
+    else {
+      return KnownApps(
+        folders: [:], vendors: [:], appleSkipPrefixes: [], keepPrefixes: [], appleCacheNames: [])
+    }
     return KnownApps(
       folders: known.folders, vendors: known.vendors,
       appleSkipPrefixes: known.appleSkipPrefixes.map { $0.lowercased() },
-      keepPrefixes: known.keepPrefixes.map { $0.lowercased() })
+      keepPrefixes: known.keepPrefixes.map { $0.lowercased() },
+      appleCacheNames: known.appleCacheNames.map { $0.lowercased() })
   }
 }

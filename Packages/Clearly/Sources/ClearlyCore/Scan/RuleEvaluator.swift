@@ -6,9 +6,11 @@ struct RuleEvaluator {
     var seen = Set<URL>()
     var matches = rule.paths.flatMap { ctx.expander.expand($0) }.filter { seen.insert($0).inserted }
     if rule.excludeApple {
+      let appleNames = Set(AppLeftoversDetector.loadKnown().appleCacheNames)
       matches.removeAll {
-        let name = $0.lastPathComponent
+        let name = $0.lastPathComponent.lowercased()
         return name.hasPrefix("com.apple.") || name.hasPrefix("group.com.apple.")
+          || appleNames.contains(name)
       }
     }
     if rule.minAgeDays > 0 {

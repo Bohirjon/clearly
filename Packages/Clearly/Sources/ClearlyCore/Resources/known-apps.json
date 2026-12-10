@@ -18,6 +18,9 @@
     "UBF8T346G9.Office": ["com.microsoft."]
   },
   "appleSkipPrefixes": ["is.workflow."],
+  "appleCacheNames": ["AMSDataMigratorTool", "Animoji", "askpermissiond", "Cleanup At Startup",
+    "CloudKit", "FamilyCircle", "familycircled", "GameKit", "GameStoreKit", "GeoServices",
+    "JetPackResourceBundles", "Metadata", "PassKit", "ssu", "TemporaryItems"],
   "keepPrefixes": ["com.android.", "jetbrains.", "com.electron.",
     "org.cups.", "org.swift.", "org.sparkle-project.", "com.xamarin.", "group.com.facebook."]
 }
