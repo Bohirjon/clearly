@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "browsers.chrome",
+      "title": "Google Chrome cache",
+      "category": "caches",
+      "group": "Browsers",
+      "paths": [
+        "~/Library/Caches/Google/Chrome"
+      ],
+      "safety": "safe",
+      "regrowth": "regenerates",
+      "action": "delete",
+      "explanation": "Temporary files Google Chrome keeps so pages load faster.",
+      "ifDeleted": "Pages may load a little slower at first while Google Chrome saves them again.",
+      "inUse": {
+        "apps": [
+          "com.google.Chrome"
+        ]
+      }
+    },
+    {
+      "id": "browsers.brave",
+      "title": "Brave cache",
+      "category": "caches",
+      "group": "Browsers",
+      "paths": [
+        "~/Library/Caches/BraveSoftware/Brave-Browser"
+      ],
+      "safety": "safe",
+      "regrowth": "regenerates",
+      "action": "delete",
+      "explanation": "Temporary files Brave keeps so pages load faster.",
+      "ifDeleted": "Pages may load a little slower at first while Brave saves them again.",
+      "inUse": {
+        "apps": [
+          "com.brave.Browser"
+        ]
+      }
+    },
+    {
+      "id": "browsers.edge",
+      "title": "Microsoft Edge cache",
+      "category": "caches",
+      "group": "Browsers",
+      "paths": [
+        "~/Library/Caches/Microsoft Edge"
+      ],
+      "safety": "safe",
+      "regrowth": "regenerates",
+      "action": "delete",
+      "explanation": "Temporary files Microsoft Edge keeps so pages load faster.",
+      "ifDeleted": "Pages may load a little slower at first while Microsoft Edge saves them again.",
+      "inUse": {
+        "apps": [
+          "com.microsoft.edgemac"
+        ]
+      }
+    },
+    {
+      "id": "browsers.arc",
+      "title": "Arc cache",
+      "category": "caches",
+      "group": "Browsers",
+      "paths": [
+        "~/Library/Caches/company.thebrowser.Browser"
+      ],
+      "safety": "safe",
+      "regrowth": "regenerates",
+      "action": "delete",
+      "explanation": "Temporary files Arc keeps so pages load faster.",
+      "ifDeleted": "Pages may load a little slower at first while Arc saves them again.",
+      "inUse": {
+        "apps": [
+          "company.thebrowser.Browser"
+        ]
+      }
+    },
+    {
+      "id": "browsers.firefox",
+      "title": "Firefox cache",
+      "category": "caches",
+      "group": "Browsers",
+      "paths": [
+        "~/Library/Caches/Firefox"
+      ],
+      "safety": "safe",
+      "regrowth": "regenerates",
+      "action": "delete",
+      "explanation": "Temporary files Firefox keeps so pages load faster.",
+      "ifDeleted": "Pages may load a little slower at first while Firefox saves them again.",
+      "inUse": {
+        "apps": [
+          "org.mozilla.firefox"
+        ]
+      }
+    },
+    {
+      "id": "spotify.cache",
+      "title": "Spotify cache",
+      "category": "caches",
+      "group": "Spotify",
+      "paths": [
+        "~/Library/Caches/com.spotify.client"
+      ],
+      "safety": "safe",
+      "regrowth": "redownloads",
+      "action": "delete",
+      "explanation": "Songs and images Spotify saves on your Mac so they play without waiting.",
+      "ifDeleted": "Spotify downloads them again when you play them.",
+      "inUse": {
+        "apps": [
+          "com.spotify.client"
+        ]
+      }
+    },
+    {
+      "id": "caches.other-apps",
+      "title": "Other app caches",
+      "category": "caches",
+      "group": "App caches",
+      "paths": [
+        "~/Library/Caches/*"
+      ],
+      "safety": "safe",
+      "regrowth": "regenerates",
+      "action": "delete",
+      "explanation": "Temporary files that apps keep so they run faster.",
+      "ifDeleted": "Each app makes them again when it needs them, so it may feel a little slower at first.",
+      "granularity": "each",
+      "minSizeMB": 50,
+      "excludeApple": true,
+      "catchAll": true,
+      "inUse": {
+        "ownerAppRunning": true
+      }
+    }
+  ]
+}
