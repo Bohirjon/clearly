@@ -32,7 +32,7 @@ private func problems(_ data: Data) -> [RuleProblem] { problems([("t.json", data
     #expect(RuleCatalog.issues(in: files).filter { !$0.isWarning }.isEmpty)
     #expect(
       Set(files.map(\.name)) == [
-        "developer.json", "caches.json", "downloads.json", "toolchains.json",
+        "developer.json", "caches.json", "downloads.json", "toolchains.json", "apps.json",
       ])
     #expect(try RuleCatalog.bundled().rules.count >= 16)
   }

@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "slack.cache",
+      "title": "Slack cache",
+      "category": "caches",
+      "group": "Slack",
+      "paths": [
+        "~/Library/Application Support/Slack/Cache",
+        "~/Library/Application Support/Slack/Code Cache",
+        "~/Library/Application Support/Slack/GPUCache",
+        "~/Library/Containers/com.tinyspeck.slackmacgap/Data/Library/Application Support/Slack/Cache",
+        "~/Library/Containers/com.tinyspeck.slackmacgap/Data/Library/Application Support/Slack/Code Cache",
+        "~/Library/Containers/com.tinyspeck.slackmacgap/Data/Library/Application Support/Slack/GPUCache"
+      ],
+      "safety": "safe",
+      "regrowth": "regenerates",
+      "action": "delete",
+      "explanation": "Temporary files Slack keeps so it opens and loads faster.",
+      "ifDeleted": "Slack may start a little slower while it saves them again. You stay signed in.",
+      "inUse": {
+        "apps": [
+          "com.tinyspeck.slackmacgap"
+        ]
+      },
+      "references": [
+        "https://slack.com/help/articles/360048367814-Update-the-Slack-desktop-app",
+        "https://macpaw.com/how-to/clear-slack-cache-mac"
+      ]
+    },
+    {
+      "id": "teams.cache",
+      "title": "Microsoft Teams cache",
+      "category": "caches",
+      "group": "Microsoft Teams",
+      "paths": [
+        "~/Library/Containers/com.microsoft.teams2",
+        "~/Library/Group Containers/UBF8T346G9.com.microsoft.teams"
+      ],
+      "safety": "safe",
+      "regrowth": "regenerates",
+      "action": "delete",
+      "explanation": "Temporary files the new Microsoft Teams keeps on your Mac. Your chats and files stay in your account online.",
+      "ifDeleted": "Teams opens slower the first time while it rebuilds these files, and may ask you to sign in again.",
+      "inUse": {
+        "apps": [
+          "com.microsoft.teams2"
+        ]
+      },
+      "references": [
+        "https://learn.microsoft.com/en-us/troubleshoot/microsoftteams/teams-administration/clear-teams-cache"
+      ]
+    },
+    {
+      "id": "zoom.data",
+      "title": "Zoom saved data",
+      "category": "caches",
+      "group": "Zoom",
+      "paths": [
+        "~/Library/Application Support/zoom.us/data"
+      ],
+      "safety": "review",
+      "regrowth": "regenerates",
+      "action": "delete",
+      "explanation": "Settings and saved data Zoom keeps on your Mac. Your recordings in the Documents folder are not touched.",
+      "ifDeleted": "Zoom may sign you out and forget some settings and virtual backgrounds.",
+      "inUse": {
+        "apps": [
+          "us.zoom.xos"
+        ]
+      },
+      "references": [
+        "https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0058835"
+      ]
+    },
+    {
+      "id": "discord.cache",
+      "title": "Discord cache",
+      "category": "caches",
+      "group": "Discord",
+      "paths": [
+        "~/Library/Application Support/discord/Cache",
+        "~/Library/Application Support/discord/Code Cache",
+        "~/Library/Application Support/discord/GPUCache"
+      ],
+      "safety": "safe",
+      "regrowth": "regenerates",
+      "action": "delete",
+      "explanation": "Temporary files Discord keeps so it loads faster.",
+      "ifDeleted": "Discord may load a little slower at first while it saves them again. You stay signed in.",
+      "inUse": {
+        "apps": [
+          "com.hnc.Discord"
+        ]
+      },
+      "references": [
+        "https://support.discord.com/hc/en-us/articles/31623498041623-Discord-Troubleshooting-Guide",
+        "https://macpaw.com/how-to/clear-discord-cache-on-mac"
+      ]
+    },
+    {
+      "id": "adobe.media-cache",
+      "title": "Adobe media cache",
+      "category": "caches",
+      "group": "Adobe",
+      "paths": [
+        "~/Library/Application Support/Adobe/Common/Media Cache Files",
+        "~/Library/Application Support/Adobe/Common/Media Cache"
+      ],
+      "safety": "safe",
+      "regrowth": "regenerates",
+      "action": "delete",
+      "explanation": "Preview and speed-up files that Adobe video apps such as Premiere Pro make from your footage. Your footage is not touched.",
+      "ifDeleted": "The apps make these files again when you open a project, which can take a while.",
+      "inUse": {
+        "apps": [
+          "com.adobe.PremierePro.25",
+          "com.adobe.PremierePro.26",
+          "com.adobe.AfterEffects"
+        ]
+      },
+      "references": [
+        "https://helpx.adobe.com/ie/premiere/desktop/troubleshooting/media-issues/delete-media-cache-files-manually.html",
+        "https://helpx.adobe.com/premiere/desktop/troubleshooting/media-issues/clear-media-cache-using-preferences.html"
+      ]
+    },
+    {
+      "id": "apple-devices.iphone-updates",
+      "title": "iPhone update files",
+      "category": "caches",
+      "group": "iPhone & iPad updates",
+      "paths": [
+        "~/Library/iTunes/iPhone Software Updates"
+      ],
+      "safety": "safe",
+      "regrowth": "redownloads",
+      "action": "delete",
+      "explanation": "Update files your Mac downloaded when it updated or restored a iPhone.",
+      "ifDeleted": "Your iPhone is not affected. The Mac downloads the file again if you restore to that version.",
+      "references": [
+        "https://discussions.apple.com/thread/251541330"
+      ]
+    },
+    {
+      "id": "apple-devices.ipad-updates",
+      "title": "iPad update files",
+      "category": "caches",
+      "group": "iPhone & iPad updates",
+      "paths": [
+        "~/Library/iTunes/iPad Software Updates"
+      ],
+      "safety": "safe",
+      "regrowth": "redownloads",
+      "action": "delete",
+      "explanation": "Update files your Mac downloaded when it updated or restored a iPad.",
+      "ifDeleted": "Your iPad is not affected. The Mac downloads the file again if you restore to that version.",
+      "references": [
+        "https://discussions.apple.com/thread/251541330"
+      ]
+    }
+  ]
+}
