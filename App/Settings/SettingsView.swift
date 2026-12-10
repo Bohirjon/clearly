@@ -35,7 +35,7 @@ struct SettingsView: View {
         Section("Big files") {
           LabeledContent("List files larger than") {
             HStack {
-              TextField("", value: $bigFileMB, format: .number.grouping(.never))
+              TextField("List files larger than", value: $bigFileMB, format: .number.grouping(.never))
                 .labelsHidden()
                 .multilineTextAlignment(.trailing)
                 .frame(width: 80)

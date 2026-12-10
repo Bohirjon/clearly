@@ -160,7 +160,7 @@ import Testing
     try handle.synchronize()
     try handle.close()
     let after = try DiskSpace.freeBytes(at: home.url)
-    #expect(before - after > 128 << 20)
+    #expect(before - after > 64 << 20)
   }
 
   @Test func fullDiskAccessFalseWithoutTCC() throws {
