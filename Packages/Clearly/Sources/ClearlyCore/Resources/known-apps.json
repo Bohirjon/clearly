@@ -1,0 +1,20 @@
+{
+  "folders": {
+    "discord": "com.hnc.Discord",
+    "Zed": "dev.zed.Zed",
+    "Postman": "com.postmanlabs.mac",
+    "BeeperTexts": "com.automattic.beeper.desktop",
+    "ZAP": "org.zaproxy.zap",
+    "Orion": "com.kagi.kagimacOS",
+    "TorBrowser-Data": "org.torproject.torbrowser",
+    "uTorrent Web": "com.bittorrent.uTorrentWeb",
+    "Antigravity": "com.google.antigravity",
+    "Comet": "ai.perplexity.comet"
+  },
+  "vendors": {
+    "BraveSoftware": ["com.brave.Browser"],
+    "Google": ["com.google.Chrome"],
+    "JetBrains": ["com.jetbrains."],
+    "UBF8T346G9.Office": ["com.microsoft."]
+  }
+}
