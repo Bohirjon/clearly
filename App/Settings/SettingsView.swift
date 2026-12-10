@@ -16,13 +16,18 @@ struct SettingsView: View {
       Form {
         Section {
           Toggle("Check for updates automatically", isOn: $checksAutomatically)
+            .disabled(!AppDelegate.updatesEnabled)
           LabeledContent("Clearly \(AppModel.appVersion)") {
             Button("Check for Updates…") { updater.checkForUpdates() }
+              .disabled(!AppDelegate.updatesEnabled)
           }
         } footer: {
-          Text(
-            "This is the only time Clearly connects to the internet. Turn it off to keep Clearly fully offline."
-          )
+          VStack(alignment: .leading, spacing: 4) {
+            Text(
+              "This is the only time Clearly connects to the internet. Turn it off to keep Clearly fully offline."
+            )
+            if !AppDelegate.updatesEnabled { Text("Updates are off in this build.") }
+          }
           .font(.footnote)
           .foregroundStyle(.secondary)
         }

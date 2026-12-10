@@ -17,6 +17,7 @@ struct ClearlyApp: App {
       CommandGroup(replacing: .newItem) {}
       CommandGroup(after: .appInfo) {
         Button("Check for Updates…") { delegate.updater.updater.checkForUpdates() }
+          .disabled(!AppDelegate.updatesEnabled)
       }
       CommandGroup(replacing: .help) {
         Button("Copy Diagnostics") { delegate.model.copyDiagnostics() }
@@ -29,9 +30,14 @@ struct ClearlyApp: App {
 
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
   let model = AppModel()
+  // Off while SUPublicEDKey is missing or the placeholder
+  static let updatesEnabled: Bool = {
+    let key = Bundle.main.object(forInfoDictionaryKey: "SUPublicEDKey") as? String ?? ""
+    return !key.isEmpty && key != "REPLACE_WITH_generate_keys_PUBLIC_KEY"
+  }()
   // Daily check per Info.plist
   let updater = SPUStandardUpdaterController(
-    startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+    startingUpdater: updatesEnabled, updaterDelegate: nil, userDriverDelegate: nil)
 
   // Cleaning carries on with the window closed
   func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
