@@ -48,20 +48,29 @@ public struct HomeFilesDetector: Detector {
 
   public func detect(in ctx: ScanContext) async -> [Finding] {
     var builds: [BuildFolder] = []
-    guard Self.walk(ctx, kinds: kinds, onBuild: { builds.append($0) }, onFile: { _, _ in })
-    else { return [] }
+    // Newest file date per directory, summed up per project below
+    var newestByDir: [String: Date] = [:]
+    let completed = Self.walk(
+      ctx, kinds: kinds, onBuild: { builds.append($0) },
+      onFile: { url, values in
+        guard let date = values.contentModificationDate else { return }
+        let dir = url.deletingLastPathComponent().path
+        if date > newestByDir[dir] ?? .distantPast { newestByDir[dir] = date }
+      })
+    guard completed else { return [] }
 
     var projects: [URL: [BuildFolder]] = [:]
     for build in builds { projects[build.url.deletingLastPathComponent(), default: []] += [build] }
     let cutoff = ctx.now.addingTimeInterval(-Self.untouchedDays * 86400)
-    let skip = Set(builds.map(\.url.path))
     let formatter = RelativeDateTimeFormatter()
     formatter.unitsStyle = .full
 
     var found: [Finding] = []
     for (project, folders) in projects {
       if Task.isCancelled { return [] }
-      let newest = Self.newestChange(in: project, ctx: ctx, skip: skip, recentAfter: cutoff)
+      let prefix = project.path + "/"
+      let newest = newestByDir.filter { $0.key == project.path || $0.key.hasPrefix(prefix) }
+        .values.max()
       if let newest, newest > cutoff { continue }
       let kind = kinds[folders.map(\.kindIndex).min() ?? 0]
       var detail = Self.tilde(project, home: ctx.home)
@@ -90,14 +99,7 @@ public struct HomeFilesDetector: Detector {
     url.path.hasPrefix(home.path) ? "~" + url.path.dropFirst(home.path.count) : url.path
   }
 
-  // Enumerator URLs come back symlink-resolved; map them under the given root again
-  private static func rebased(_ url: URL, root: URL) -> URL {
-    let resolved = realpath(root.path, nil).map { String(cString: $0) } ?? root.path
-    guard url.path.hasPrefix(resolved + "/") else { return url }
-    return URL(fileURLWithPath: root.path + url.path.dropFirst(resolved.count))
-  }
-
-  // Walks home; false when cancelled
+  // Walks home; false when cancelled. Skips Library, Trash, hidden, symlinks, other volumes.
   static func walk(
     _ ctx: ScanContext, kinds: [ProjectKind], onBuild: (BuildFolder) -> Void,
     onFile: (URL, URLResourceValues) -> Void
@@ -112,31 +114,54 @@ public struct HomeFilesDetector: Detector {
         errorHandler: { _, _ in true })
     else { return true }
 
-    while let found = walker.nextObject() as? URL {
-      if Task.isCancelled { return false }
-      let url = rebased(found, root: home)
-      guard let values = try? url.resourceValues(forKeys: Set(keys)) else { continue }
-      if values.isSymbolicLink == true { continue }
-      guard values.isDirectory == true else {
-        onFile(url, values)
-        continue
-      }
-      let name = url.lastPathComponent
-      if let index = buildKind(url, name: name, kinds: kinds) {
-        onBuild(BuildFolder(url: url, kindIndex: index))
-        walker.skipDescendants()
-        continue
-      }
-      let otherVolume =
-        homeVolume != nil
-        && !(homeVolume as AnyObject).isEqual(values.volumeIdentifier as AnyObject)
-      if name.hasPrefix(".") || otherVolume
-        || (walker.level == 1 && skippedAtHome.contains(name.lowercased()))
-      {
-        walker.skipDescendants()
+    // Enumerator URLs come back symlink-resolved; map them under home again
+    let resolved: String = {
+      guard let raw = realpath(home.path, nil) else { return home.path }
+      defer { free(raw) }
+      return String(cString: raw)
+    }()
+    func reported(_ url: URL) -> URL {
+      guard url.path.hasPrefix(resolved + "/") else { return url }
+      return URL(fileURLWithPath: home.path + url.path.dropFirst(resolved.count))
+    }
+
+    var cancelled = false
+    var done = false
+    while !done && !cancelled {
+      autoreleasepool {
+        guard let url = walker.nextObject() as? URL else {
+          done = true
+          return
+        }
+        if Task.isCancelled {
+          cancelled = true
+          return
+        }
+        guard let values = try? url.resourceValues(forKeys: Set(keys)) else { return }
+        if values.isSymbolicLink == true { return }
+        guard values.isDirectory == true else {
+          onFile(reported(url), values)
+          return
+        }
+        let name = url.lastPathComponent
+        let otherVolume =
+          homeVolume != nil
+          && !(homeVolume as AnyObject).isEqual(values.volumeIdentifier as AnyObject)
+        if otherVolume {
+          walker.skipDescendants()
+          return
+        }
+        if let index = buildKind(url, name: name, kinds: kinds) {
+          onBuild(BuildFolder(url: reported(url), kindIndex: index))
+          walker.skipDescendants()
+          return
+        }
+        if name.hasPrefix(".") || (walker.level == 1 && skippedAtHome.contains(name.lowercased())) {
+          walker.skipDescendants()
+        }
       }
     }
-    return true
+    return !cancelled
   }
 
   // First kind whose folder name and marker both match
@@ -147,37 +172,5 @@ public struct HomeFilesDetector: Detector {
       (try? FileManager.default.contentsOfDirectory(
         atPath: url.deletingLastPathComponent().path)) ?? [])
     return candidates.first { kinds[$0].hasMarker(in: siblings) }
-  }
-
-  // Newest file date outside build folders and hidden folders; stops early past recentAfter
-  private static func newestChange(
-    in project: URL, ctx: ScanContext, skip: Set<String>, recentAfter: Date
-  ) -> Date? {
-    let volume = try? project.resourceValues(forKeys: [.volumeIdentifierKey]).volumeIdentifier
-    guard
-      let walker = FileManager.default.enumerator(
-        at: project, includingPropertiesForKeys: keys, options: [.skipsPackageDescendants],
-        errorHandler: { _, _ in true })
-    else { return nil }
-    var newest: Date?
-    while let found = walker.nextObject() as? URL {
-      if Task.isCancelled { return nil }
-      let url = rebased(found, root: project)
-      guard let values = try? url.resourceValues(forKeys: Set(keys)) else { continue }
-      if values.isSymbolicLink == true { continue }
-      if values.isDirectory == true {
-        let otherVolume =
-          volume != nil && !(volume as AnyObject).isEqual(values.volumeIdentifier as AnyObject)
-        if url.lastPathComponent.hasPrefix(".") || skip.contains(url.path) || otherVolume {
-          walker.skipDescendants()
-        }
-        continue
-      }
-      if let date = values.contentModificationDate, date > newest ?? .distantPast {
-        newest = date
-        if date > recentAfter { return date }
-      }
-    }
-    return newest
   }
 }

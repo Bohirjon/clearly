@@ -10,10 +10,11 @@ struct HomeFilesDetectorTests {
 
   private func ago(_ days: Double) -> Date { now.addingTimeInterval(-days * 86400) }
 
-  private func run(_ home: TempHome) async -> [Finding] {
+  private func run(_ home: TempHome, fullDiskAccess: Bool = true) async -> [Finding] {
     let ctx = ScanContext(
       home: home.url, processes: FakeProcessList(arguments: []),
-      apps: FakeInstalledApps(apps: []), queries: FakeQueryRunner(), now: now)
+      apps: FakeInstalledApps(apps: []), queries: FakeQueryRunner(), now: now,
+      fullDiskAccess: fullDiskAccess)
     return await HomeFilesDetector().detect(in: ctx)
   }
 
@@ -117,5 +118,36 @@ struct HomeFilesDetectorTests {
     task.cancel()
     let found = await task.value
     withExtendedLifetime(home) { #expect(found.isEmpty) }
+  }
+
+  @Test func hiddenVenvIsRecognised() async throws {
+    let home = try TempHome()
+    try home.file("py/pyproject.toml", modified: ago(40))
+    try home.file("py/.venv/lib/x", bytes: 10, modified: ago(1))
+    let found = await run(home)
+    withExtendedLifetime(home) {
+      #expect(found.count == 1)
+      #expect(found[0].group == "Python projects")
+    }
+  }
+
+  @Test func withoutFullDiskAccessDocumentsIsSkipped() async throws {
+    let home = try TempHome()
+    try oldNode(home, "Documents/p")
+    try oldNode(home, "code/app")
+    let without = await run(home, fullDiskAccess: false)
+    let with = await run(home)
+    withExtendedLifetime(home) {
+      #expect(without.count == 1)
+      #expect(with.count == 2)
+    }
+  }
+
+  @Test func homeLevelProjectIgnoresLibrary() async throws {
+    let home = try TempHome()
+    try oldNode(home, ".")
+    try home.file("Library/x/recent", modified: ago(1))
+    let found = await run(home)
+    withExtendedLifetime(home) { #expect(found.count == 1) }
   }
 }
