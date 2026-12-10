@@ -6,6 +6,11 @@ public struct JetBrainsVersionsDetector: Detector {
   public let id = "jetbrains-versions"
   public let area = "JetBrains"
 
+  // Folder product to app-name key
+  private static let aliases = [
+    "ideaic": "intellijidea", "ideaiu": "intellijidea", "pycharmce": "pycharm",
+  ]
+
   public init() {}
 
   public func detect(in ctx: ScanContext) async -> [Finding] {
@@ -23,9 +28,19 @@ public struct JetBrainsVersionsDetector: Detector {
     }
     var found: [Finding] = []
     for (product, folders) in byProduct {
-      let installed = names.contains { $0.hasPrefix(Self.normalize(product)) }
+      let key = Self.normalize(product)
+      let appKey = Self.aliases[key] ?? key
+      let installed = names.contains { $0.hasPrefix(appKey) }
       let newest = folders.map(\.version).max { $0.lexicographicallyPrecedes($1) }
-      for folder in folders where !installed || folder.version != newest {
+      let recent = ctx.now.addingTimeInterval(-30 * 86_400)
+      for folder in folders where folder.version != newest || !installed {
+        // Newest of a "missing" product may be a Toolbox install
+        if !installed, folder.version == newest,
+          let date = try? folder.url.resourceValues(forKeys: [.contentModificationDateKey])
+            .contentModificationDate, date > recent
+        {
+          continue
+        }
         let name = folder.url.lastPathComponent
         let version = folder.version.map(String.init).joined(separator: ".")
         found.append(

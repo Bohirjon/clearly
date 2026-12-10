@@ -108,10 +108,41 @@ struct FileDetectorsTests {
     }
   }
 
-  @Test func jetbrainsFlagsAllOfUninstalled() async throws {
+  private func age(_ home: TempHome, _ rel: String, days: Double) throws {
+    try FileManager.default.setAttributes(
+      [.modificationDate: now.addingTimeInterval(-days * 86_400)],
+      ofItemAtPath: home.url.appendingPathComponent(rel).path)
+  }
+
+  @Test func jetbrainsIdeaAliasCountsAsInstalled() async throws {
+    let home = try TempHome()
+    let base = "Library/Application Support/JetBrains"
+    for v in ["IdeaIC2025.3", "IdeaIC2026.1"] {
+      try home.file("\(base)/\(v)/a.xml", bytes: 10)
+      try age(home, "\(base)/\(v)", days: 90)
+    }
+    let found = await JetBrainsVersionsDetector().detect(
+      in: ctx(home, apps: [app("IntelliJ IDEA CE")]))
+    withExtendedLifetime(home) { #expect(found.map(\.id) == ["jetbrains:IdeaIC2025.3"]) }
+  }
+
+  @Test func jetbrainsRecentNewestOfUninstalledKept() async throws {
     let home = try TempHome()
     let base = "Library/Application Support/JetBrains"
     for v in ["GoLand2025.1", "GoLand2025.2"] { try home.file("\(base)/\(v)/a.xml", bytes: 10) }
+    try age(home, "\(base)/GoLand2025.1", days: 90)
+    try age(home, "\(base)/GoLand2025.2", days: 5)
+    let found = await JetBrainsVersionsDetector().detect(in: ctx(home))
+    withExtendedLifetime(home) { #expect(found.map(\.id) == ["jetbrains:GoLand2025.1"]) }
+  }
+
+  @Test func jetbrainsFlagsAllOfUninstalled() async throws {
+    let home = try TempHome()
+    let base = "Library/Application Support/JetBrains"
+    for v in ["GoLand2025.1", "GoLand2025.2"] {
+      try home.file("\(base)/\(v)/a.xml", bytes: 10)
+      try age(home, "\(base)/\(v)", days: 90)
+    }
     let found = await JetBrainsVersionsDetector().detect(in: ctx(home, apps: [app("Rider")]))
     withExtendedLifetime(home) {
       #expect(found.map(\.id) == ["jetbrains:GoLand2025.1", "jetbrains:GoLand2025.2"])
