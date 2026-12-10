@@ -27,6 +27,12 @@ struct ClearlyApp: App {
     model.phase != .cleaning
   }
 
+  // Not in the view: cleaning runs with the window closed
+  func applicationDidBecomeActive(_ notification: Notification) {
+    model.refreshAccess()
+    model.refreshDisk()
+  }
+
   func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
     model.phase == .cleaning ? .terminateCancel : .terminateNow
   }
@@ -42,18 +48,14 @@ private struct RootView: View {
         case .onboarding: FullDiskAccessView(model: model)
         case .idle: HomeView(model: model)
         case .scanning, .results: ResultsView(model: model)
-        case .cleaning, .done: EmptyView()  // T20
+        case .cleaning: CleaningView(clean: model.clean)
+        case .done: DoneView(model: model)
         }
       }
       .navigationTitle("Clearly")
       .navigationDestination(for: AppModel.Route.self) { _ in
-        Color.clear.navigationTitle("History")  // T20
+        HistoryView(history: model.history)
       }
-    }
-    .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification))
-    { _ in
-      model.refreshAccess()
-      model.refreshDisk()
     }
   }
 }

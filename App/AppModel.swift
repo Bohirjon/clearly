@@ -1,4 +1,5 @@
 import AppKit
+import ClearlyCore
 import ClearlySystem
 import Observation
 import os
@@ -36,6 +37,7 @@ struct DiskInfo: Equatable {
     phase = UserDefaults.standard.bool(forKey: Self.seenOnboardingKey) ? .idle : .onboarding
     refreshAccess()
     refreshDisk()
+    Task { await history.reload() }
   }
 
   // Granting access ends onboarding
@@ -74,6 +76,24 @@ struct DiskInfo: Equatable {
     Task {
       await run.value
       if phase == .scanning { phase = .results }
+    }
+  }
+
+  // What the confirm sheet lists is exactly what gets cleaned
+  var selectedFindings: [Finding] {
+    scan.findings.filter { scan.selection.ids.contains($0.id) }.sorted { $0.bytes > $1.bytes }
+  }
+
+  func startClean() {
+    guard phase == .results, !scan.isScanning else { return }
+    let findings = selectedFindings
+    clean.isReviewing = false
+    phase = .cleaning
+    Task {
+      await clean.clean(findings)
+      refreshDisk()
+      await history.reload()
+      phase = .done
     }
   }
 }

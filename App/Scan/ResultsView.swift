@@ -68,6 +68,7 @@ struct ResultsView: View {
         .padding(.bottom, 16)
       }
     }
+    .sheet(isPresented: Bindable(model.clean).isReviewing) { CleanConfirmSheet(model: model) }
     .navigationSubtitle(subtitle(nothingFound: nothingFound))
     .toolbar {
       ToolbarItem {
