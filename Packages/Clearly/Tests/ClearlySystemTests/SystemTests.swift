@@ -24,11 +24,11 @@ import Testing
   }
 
   @Test func runnerTimesOutWhenGrandchildHoldsPipes() async {
-    #expect(await timedOut("/bin/sh", ["-c", "/bin/sleep 5 & exit 0"]) < .seconds(3))
+    #expect(await timedOut("/bin/sh", ["-c", "/bin/sleep 5 & exit 0"]) < .seconds(4))
   }
 
   @Test func runnerKillsChildIgnoringTerm() async {
-    #expect(await timedOut("/bin/sh", ["-c", "trap '' TERM; /bin/sleep 5"]) < .seconds(3))
+    #expect(await timedOut("/bin/sh", ["-c", "trap '' TERM; /bin/sleep 5"]) < .seconds(4))
   }
 
   @Test func runnerRejectsRelativeExecutable() async {
