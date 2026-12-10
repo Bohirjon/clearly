@@ -54,6 +54,15 @@ public struct Scanner: Sendable {
     let context = self.context
     var pending = Set(units.indices)
     var claimed: [[String]] = []
+    // Catch-alls never take what a specific rule covers, found or not
+    let reserved = catalog.rules.filter { !$0.catchAll }.flatMap(\.paths)
+    func unreserved(_ found: [Finding]) -> [Finding] {
+      found.map { f in
+        var f = f
+        f.paths.removeAll { p in reserved.contains { context.expander.overlaps($0, p.url) } }
+        return f
+      }
+    }
     for phase in 0...2 {
       var buffered: [Finding] = []
       await withTaskGroup(of: (Int, [Finding]).self) { group in
@@ -67,7 +76,7 @@ public struct Scanner: Sendable {
           if phase < 2 {
             buffered += found
           } else {
-            for f in Self.admit(found, &claimed) { out.yield(.finding(f)) }
+            for f in Self.admit(unreserved(found), &claimed) { out.yield(.finding(f)) }
           }
           let area = pending.min().map { units[$0].area } ?? units[i].area
           out.yield(

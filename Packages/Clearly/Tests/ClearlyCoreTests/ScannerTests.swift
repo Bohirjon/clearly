@@ -116,6 +116,28 @@ struct ScannerTests {
     }
   }
 
+  @Test func catchAllNeverOffersJetBrainsLocalHistory() async throws {
+    let home = try TempHome()
+    try home.file("Library/Caches/JetBrains/Rider2026.3/LocalHistory/f", bytes: 60_000_000)
+    let scanner = ClearlyCore.Scanner(
+      catalog: try .bundled(), detectors: [], context: context(home))
+    let found = findings(await events(scanner))
+    withExtendedLifetime(home) {
+      #expect(!found.flatMap(\.paths).contains { $0.url.path.contains("JetBrains") })
+    }
+  }
+
+  @Test func catchAllSkipsWhatSpecificRulesCover() async throws {
+    let home = try TempHome()
+    try home.file("Library/Caches/Google/Other/f", bytes: 1000)
+    try home.file("Library/Caches/jetbrains/Rider/LocalHistory/f", bytes: 1000)
+    try home.file("Library/Caches/Googler/f", bytes: 1000)
+    let found = findings(await events(try scanner(home, [otherCaches, chrome, jetbrains])))
+    withExtendedLifetime(home) {
+      #expect(names(found, "caches.other-apps") == ["Googler"])
+    }
+  }
+
   @Test func nestedOuterPathDropped() async throws {
     let home = try TempHome()
     try home.file("Library/Caches/Google/Chrome/f", bytes: 1000)

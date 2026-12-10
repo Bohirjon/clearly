@@ -39,7 +39,18 @@ public struct PathExpander: Sendable {
       .sorted { $0.path < $1.path }
   }
 
-  private func matches(_ pattern: String, _ name: String) -> Bool {
+  /// True when url is on, above or inside anything the pattern can match.
+  func overlaps(_ pattern: String, _ url: URL) -> Bool {
+    var parts = pattern.split(separator: "/").map(String.init)
+    if parts.first == "~" { parts.removeFirst() }
+    let base = pattern.hasPrefix("~") ? home.standardizedFileURL.pathComponents : ["/"]
+    // Case-folded: APFS is usually case-insensitive
+    return zip(base + parts, url.standardizedFileURL.pathComponents).allSatisfy {
+      matches($0, $1, flags: FNM_CASEFOLD)
+    }
+  }
+
+  private func matches(_ pattern: String, _ name: String, flags: Int32 = 0) -> Bool {
     if name.hasPrefix(".") && !pattern.hasPrefix(".") { return false }
     // Only `*` is a wildcard
     var escaped = ""
@@ -47,7 +58,7 @@ public struct PathExpander: Sendable {
       if "[]?\\".contains(ch) { escaped.append("\\") }
       escaped.append(ch)
     }
-    return fnmatch(escaped, name, 0) == 0
+    return fnmatch(escaped, name, flags) == 0
   }
 
   private func isSymlink(_ url: URL) -> Bool {

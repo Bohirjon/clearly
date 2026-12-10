@@ -107,7 +107,7 @@ Clearly never touches `com.apple.*` items unless a rule names them, and only wor
 
 ## Overlaps
 
-Each path belongs to exactly one finding. Precedence is specific rule, then detector, then catch-all rule. Between rules, the longer matching path prefix wins. A path that contains or sits inside an already claimed path is dropped from the later finding.
+Each path belongs to exactly one finding. Precedence is specific rule, then detector, then catch-all rule. Between rules, the longer matching path prefix wins. A path that contains or sits inside an already claimed path is dropped from the later finding. A catch-all rule never offers a path that a specific rule's pattern covers, even when that rule found nothing there (so "Other app caches" never offers `~/Library/Caches/JetBrains`).
 
 ## Rules or detectors
 
