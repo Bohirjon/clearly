@@ -71,6 +71,11 @@ public struct SystemInstalledApps: InstalledAppsProviding {
       }
   }
 
+  // Spotlight wins, else later file date
+  static func lastUsed(spotlight: Date?, accessed: Date?, modified: Date?) -> Date? {
+    spotlight ?? [accessed, modified].compactMap { $0 }.max()
+  }
+
   private static func app(at url: URL) -> InstalledApp? {
     let plistURL = url.appendingPathComponent("Contents/Info.plist")
     guard let info = NSDictionary(contentsOf: plistURL) as? [String: Any],
@@ -81,14 +86,12 @@ public struct SystemInstalledApps: InstalledAppsProviding {
     if let item = MDItemCreateWithURL(nil, url as CFURL) {
       lastUsed = MDItemCopyAttribute(item, kMDItemLastUsedDate) as? Date
     }
-    // No Spotlight date: later of bundle access and modification
-    if lastUsed == nil {
-      let values = try? url.resourceValues(forKeys: [
-        .contentAccessDateKey, .contentModificationDateKey,
-      ])
-      lastUsed = [values?.contentAccessDate, values?.contentModificationDate].compactMap { $0 }
-        .max()
-    }
+    let values = try? url.resourceValues(forKeys: [
+      .contentAccessDateKey, .contentModificationDateKey,
+    ])
+    lastUsed = Self.lastUsed(
+      spotlight: lastUsed, accessed: values?.contentAccessDate,
+      modified: values?.contentModificationDate)
     return InstalledApp(
       url: url, bundleID: bundleID, fileName: url.lastPathComponent,
       bundleName: info["CFBundleName"] as? String,

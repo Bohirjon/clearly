@@ -118,6 +118,24 @@ import Testing
     }
   }
 
+  @Test func lastUsedFallsBackToLaterFileDate() {
+    let old = Date(timeIntervalSince1970: 1000)
+    let new = Date(timeIntervalSince1970: 2000)
+    #expect(SystemInstalledApps.lastUsed(spotlight: nil, accessed: old, modified: new) == new)
+    #expect(SystemInstalledApps.lastUsed(spotlight: nil, accessed: new, modified: old) == new)
+    #expect(SystemInstalledApps.lastUsed(spotlight: nil, accessed: nil, modified: old) == old)
+  }
+
+  @Test func lastUsedPrefersSpotlight() {
+    let old = Date(timeIntervalSince1970: 1000)
+    let new = Date(timeIntervalSince1970: 2000)
+    #expect(SystemInstalledApps.lastUsed(spotlight: old, accessed: new, modified: new) == old)
+  }
+
+  @Test func lastUsedNilWhenNothingKnown() {
+    #expect(SystemInstalledApps.lastUsed(spotlight: nil, accessed: nil, modified: nil) == nil)
+  }
+
   @Test func diskSpaceIsPositive() throws {
     #expect(try DiskSpace.freeBytes(at: URL(fileURLWithPath: "/")) > 0)
   }
