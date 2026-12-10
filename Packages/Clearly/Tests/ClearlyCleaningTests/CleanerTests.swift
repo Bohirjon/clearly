@@ -49,11 +49,11 @@ struct CleanerTests {
   }
 
   // User-owned app bundle with a bundle ID
-  private func app(in dir: TempHome, id: String?) throws -> URL {
-    let app = try dir.dir("Foo.app")
+  private func app(in dir: TempHome, _ rel: String = "Foo.app", id: String?) throws -> URL {
+    let app = try dir.dir(rel)
     let plist: [String: String] = id.map { ["CFBundleIdentifier": $0] } ?? [:]
     let data = try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
-    try dir.file("Foo.app/Contents/Info.plist")
+    try dir.file("\(rel)/Contents/Info.plist")
     try data.write(to: app.appending(path: "Contents/Info.plist"))
     return app
   }
@@ -139,6 +139,29 @@ struct CleanerTests {
       .clean([finding("app", action: .trash, paths: [foo])])
     defer { for url in report.trashedURLs { try? FileManager.default.removeItem(at: url) } }
     #expect(report.outcomes["app"] == .skipped(reason: "Now in use: com.example.foo is running"))
+    #expect(exists(foo) && report.trashedURLs.isEmpty)
+  }
+
+  @Test func runningAppInHomeIsNotTrashedOrDeleted() async throws {
+    let foo = try app(in: home, "Applications/Foo.app", id: "com.example.foo")
+    let bar = try app(in: home, "Applications/Tools/Bar.app", id: "com.example.bar")
+    let running = FakeProcessList(bundleIDs: ["com.example.foo", "com.example.bar"])
+    let report = await cleaner(processes: running).clean([
+      finding("foo", action: .trash, paths: [foo]), finding("bar", action: .trash, paths: [bar]),
+      finding("del", paths: [foo]),
+    ])
+    defer { for url in report.trashedURLs { try? FileManager.default.removeItem(at: url) } }
+    #expect(report.outcomes["foo"] == .skipped(reason: "Now in use: com.example.foo is running"))
+    #expect(report.outcomes["bar"] == .skipped(reason: "Now in use: com.example.bar is running"))
+    #expect(report.outcomes["del"] == .skipped(reason: "Now in use: com.example.foo is running"))
+    #expect(exists(foo) && exists(bar) && report.trashedURLs.isEmpty)
+  }
+
+  @Test func appInHomeWithoutBundleIDIsNotTrashed() async throws {
+    let foo = try app(in: home, "Applications/Foo.app", id: nil)
+    let report = await cleaner().clean([finding("foo", action: .trash, paths: [foo])])
+    defer { for url in report.trashedURLs { try? FileManager.default.removeItem(at: url) } }
+    #expect(report.outcomes["foo"] == .failed(message: "Not moved: couldn’t identify the app."))
     #expect(exists(foo) && report.trashedURLs.isEmpty)
   }
 

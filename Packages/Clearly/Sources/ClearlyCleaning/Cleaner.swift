@@ -138,15 +138,12 @@ public actor Cleaner {
     return removePaths(f, trashed: &trashed)
   }
 
-  // Spec 7: apps trashed from outside home must not be running; nil fails closed
+  // Spec 7: no app bundle is removed while running; nil fails closed
   private func inUseSpec(_ f: Finding) -> InUseSpec? {
     var spec = f.inUse
-    let homeParts = home.pathComponents
-    for path in f.trashPaths(home: home) {
+    for path in f.paths {
       let url = path.url
-      guard !url.pathComponents.starts(with: homeParts),
-        url.lastPathComponent.lowercased().hasSuffix(".app"), exists(url)
-      else { continue }
+      guard url.lastPathComponent.lowercased().hasSuffix(".app"), exists(url) else { continue }
       // Read fresh, not via Bundle's per-path cache
       let plist = NSDictionary(contentsOf: url.appending(path: "Contents/Info.plist"))
       guard let id = plist?["CFBundleIdentifier"] as? String, !id.isEmpty else { return nil }
