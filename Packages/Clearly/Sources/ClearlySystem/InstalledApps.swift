@@ -81,6 +81,14 @@ public struct SystemInstalledApps: InstalledAppsProviding {
     if let item = MDItemCreateWithURL(nil, url as CFURL) {
       lastUsed = MDItemCopyAttribute(item, kMDItemLastUsedDate) as? Date
     }
+    // No Spotlight date: later of bundle access and modification
+    if lastUsed == nil {
+      let values = try? url.resourceValues(forKeys: [
+        .contentAccessDateKey, .contentModificationDateKey,
+      ])
+      lastUsed = [values?.contentAccessDate, values?.contentModificationDate].compactMap { $0 }
+        .max()
+    }
     return InstalledApp(
       url: url, bundleID: bundleID, fileName: url.lastPathComponent,
       bundleName: info["CFBundleName"] as? String,

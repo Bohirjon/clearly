@@ -102,6 +102,22 @@ import Testing
     }
   }
 
+  @Test func installedAppsFallsBackToFileDates() throws {
+    let home = try TempHome()
+    try withExtendedLifetime(home) {
+      try makeApp(home, "Apps/Foo.app", id: "com.example.foo", name: "Foo", exe: "F")
+      let recent = Date().addingTimeInterval(-200 * 86_400)
+      try FileManager.default.setAttributes(
+        [.modificationDate: recent],
+        ofItemAtPath: home.url.appendingPathComponent("Apps/Foo.app").path)
+      let apps = SystemInstalledApps(roots: [home.url.appendingPathComponent("Apps")])
+        .installedApps()
+      let used = try #require(apps.first?.lastUsed)
+      #expect(used >= recent.addingTimeInterval(-5))
+      #expect(used <= Date().addingTimeInterval(5))
+    }
+  }
+
   @Test func diskSpaceIsPositive() throws {
     #expect(try DiskSpace.freeBytes(at: URL(fileURLWithPath: "/")) > 0)
   }
