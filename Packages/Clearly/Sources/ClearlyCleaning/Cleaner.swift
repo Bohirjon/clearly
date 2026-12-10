@@ -141,15 +141,47 @@ public actor Cleaner {
   // Spec 7: no app bundle is removed while running; nil fails closed
   private func inUseSpec(_ f: Finding) -> InUseSpec? {
     var spec = f.inUse
+    let toTrash = Set(f.trashPaths(home: home))
     for path in f.paths {
-      let url = path.url
-      guard url.lastPathComponent.lowercased().hasSuffix(".app"), exists(url) else { continue }
-      // Read fresh, not via Bundle's per-path cache
-      let plist = NSDictionary(contentsOf: url.appending(path: "Contents/Info.plist"))
-      guard let id = plist?["CFBundleIdentifier"] as? String, !id.isEmpty else { return nil }
-      spec.apps.append(id)
+      guard let bundles = appBundles(at: path.url, nested: toTrash.contains(path)) else {
+        return nil
+      }
+      for bundle in bundles {
+        // Read fresh, not via Bundle's per-path cache
+        let plist = NSDictionary(contentsOf: bundle.appending(path: "Contents/Info.plist"))
+        guard let id = plist?["CFBundleIdentifier"] as? String, !id.isEmpty else { return nil }
+        spec.apps.append(id)
+      }
     }
     return spec
+  }
+
+  // Real bundles at url, or inside it when nested; nil when unreadable
+  private func appBundles(at url: URL, nested: Bool) -> [URL]? {
+    if isAppBundle(url) { return [url] }
+    guard nested, isRealDirectory(url) else { return [] }
+    let failed = OSAllocatedUnfairLock(initialState: false)
+    guard
+      let items = FileManager.default.enumerator(
+        at: url, includingPropertiesForKeys: nil, options: [.skipsPackageDescendants],
+        errorHandler: { _, _ in
+          failed.withLock { $0 = true }
+          return false
+        })
+    else { return nil }
+    let found = items.compactMap { $0 as? URL }.filter(isAppBundle)
+    return failed.withLock { $0 } ? nil : found
+  }
+
+  // Named .app with a real Contents folder
+  private func isAppBundle(_ url: URL) -> Bool {
+    url.lastPathComponent.lowercased().hasSuffix(".app")
+      && isRealDirectory(url.appending(path: "Contents"))
+  }
+
+  private func isRealDirectory(_ url: URL) -> Bool {
+    var info = stat()
+    return lstat(url.path, &info) == 0 && info.st_mode & S_IFMT == S_IFDIR
   }
 
   private func runCommands(_ f: Finding) async -> CleanOutcome {

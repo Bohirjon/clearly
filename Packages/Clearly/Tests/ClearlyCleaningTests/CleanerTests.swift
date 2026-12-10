@@ -157,6 +157,58 @@ struct CleanerTests {
     #expect(exists(foo) && exists(bar) && report.trashedURLs.isEmpty)
   }
 
+  @Test func appNamedFolderWithoutContentsCleans() async throws {
+    let name = "com.foo-\(UUID().uuidString).app"
+    let cache = try home.file("Library/Caches/\(name)/x").deletingLastPathComponent()
+    let storage = try home.file("Library/HTTPStorages/\(name)/x").deletingLastPathComponent()
+    let report = await cleaner().clean([finding("left", action: .trash, paths: [cache, storage])])
+    defer { for url in report.trashedURLs { try? FileManager.default.removeItem(at: url) } }
+    #expect(report.outcomes["left"] == .cleaned(bytes: 20))
+    #expect(report.trashedURLs.count == 1)
+    #expect(!exists(cache) && !exists(storage))
+  }
+
+  @Test func runningAppInsideTrashedFolderIsSkipped() async throws {
+    let tool = try app(in: home, "Downloads/Tool-v2/Tool.app", id: "com.example.tool")
+    let folder = tool.deletingLastPathComponent()
+    let running = FakeProcessList(bundleIDs: ["com.example.tool"])
+    let report = await cleaner(processes: running)
+      .clean([finding("dl", action: .trash, paths: [folder])])
+    defer { for url in report.trashedURLs { try? FileManager.default.removeItem(at: url) } }
+    #expect(report.outcomes["dl"] == .skipped(reason: "Now in use: com.example.tool is running"))
+    #expect(exists(tool) && report.trashedURLs.isEmpty)
+  }
+
+  @Test func idleAppInsideTrashedFolderIsTrashed() async throws {
+    let rel = "Downloads/Tool-\(UUID().uuidString)/Tool.app"
+    let tool = try app(in: home, rel, id: "com.example.tool")
+    let folder = tool.deletingLastPathComponent()
+    let report = await cleaner().clean([finding("dl", action: .trash, paths: [folder])])
+    defer { for url in report.trashedURLs { try? FileManager.default.removeItem(at: url) } }
+    #expect(report.outcomes["dl"] == .cleaned(bytes: 10))
+    #expect(report.trashedURLs.count == 1 && !exists(folder))
+  }
+
+  @Test func unreadableTrashedFolderIsRefused() async throws {
+    let locked = try home.file("Downloads/Box/Locked/x").deletingLastPathComponent()
+    let folder = locked.deletingLastPathComponent()
+    try FileManager.default.setAttributes([.posixPermissions: 0o000], ofItemAtPath: locked.path)
+    defer {
+      try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: locked.path)
+    }
+    let report = await cleaner().clean([finding("dl", action: .trash, paths: [folder])])
+    defer {
+      // Unlock before removal if a regression trashed it
+      for url in report.trashedURLs {
+        try? FileManager.default.setAttributes(
+          [.posixPermissions: 0o755], ofItemAtPath: url.appending(path: "Locked").path)
+        try? FileManager.default.removeItem(at: url)
+      }
+    }
+    #expect(report.outcomes["dl"] == .failed(message: "Not moved: couldn’t identify the app."))
+    #expect(exists(folder) && report.trashedURLs.isEmpty)
+  }
+
   @Test func appInHomeWithoutBundleIDIsNotTrashed() async throws {
     let foo = try app(in: home, "Applications/Foo.app", id: nil)
     let report = await cleaner().clean([finding("foo", action: .trash, paths: [foo])])
