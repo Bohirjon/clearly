@@ -14,10 +14,13 @@ struct AppLeftoversDetectorTests {
       bundleName: name, executable: exe)
   }
 
-  private func run(_ home: TempHome, apps: [InstalledApp] = []) async -> [Finding] {
+  // Scan clock a month on, so fresh test folders count as idle
+  private func run(
+    _ home: TempHome, apps: [InstalledApp] = [], now: Date = Date().addingTimeInterval(30 * 86400)
+  ) async -> [Finding] {
     let ctx = ScanContext(
       home: home.url, processes: FakeProcessList(), apps: FakeInstalledApps(apps: apps),
-      queries: FakeQueryRunner(), now: Date())
+      queries: FakeQueryRunner(), now: now)
     return await AppLeftoversDetector().detect(in: ctx)
   }
 
@@ -34,6 +37,30 @@ struct AppLeftoversDetectorTests {
       #expect(found[0].regrowth == .gone)
       #expect(found[0].action == .trash)
     }
+  }
+
+  @Test func keepsKnownSharedWriters() async throws {
+    let home = try TempHome()
+    try home.file("Library/Caches/io.branch.network.cache/data", bytes: 100)
+    try home.file("Library/Application Support/org.graalvm.polyglot/data", bytes: 100)
+    let found = await run(home)
+    withExtendedLifetime(home) { #expect(found.isEmpty) }
+  }
+
+  @Test func skipsAppsWithRecentlyChangedFolders() async throws {
+    let home = try TempHome()
+    let old = Date().addingTimeInterval(-30 * 86400)
+    for rel in [
+      "Library/Application Support/com.foo.Old", "Library/Application Support/com.foo.Mixed",
+    ] {
+      try home.file("\(rel)/data", bytes: 100, modified: old)
+      try FileManager.default.setAttributes(
+        [.modificationDate: old], ofItemAtPath: home.url.appending(path: rel).path)
+    }
+    try home.file("Library/Caches/com.foo.Mixed/fresh", bytes: 100)
+    try home.file("Library/Application Support/com.foo.New/fresh", bytes: 100)
+    let found = await run(home, now: Date())
+    withExtendedLifetime(home) { #expect(found.map(\.id) == ["leftovers:com.foo.Old"]) }
   }
 
   @Test func ignoresInstalledByBundleID() async throws {

@@ -24,11 +24,14 @@ private struct SlowDetector: Detector {
 }
 
 struct ScannerTests {
-  private func context(_ home: TempHome) -> ScanContext {
+  private func context(_ home: TempHome, now: Date = Date()) -> ScanContext {
     ScanContext(
       home: home.url, processes: FakeProcessList(), apps: FakeInstalledApps(),
-      queries: FakeQueryRunner(), now: Date())
+      queries: FakeQueryRunner(), now: now)
   }
+
+  // Leftovers skip folders changed in the last 7 days
+  private let later = Date().addingTimeInterval(30 * 86400)
 
   private func rule(
     _ id: String, _ paths: [String], each: Bool = false, minAgeDays: Int = 0,
@@ -53,12 +56,12 @@ struct ScannerTests {
   }
 
   private func scanner(
-    _ home: TempHome, _ rules: [Rule], _ detectors: [any Detector] = []
+    _ home: TempHome, _ rules: [Rule], _ detectors: [any Detector] = [], now: Date = Date()
   ) throws -> ClearlyCore.Scanner {
     let data = try JSONEncoder().encode(RuleFile(schemaVersion: 1, rules: rules))
     return ClearlyCore.Scanner(
       catalog: try RuleCatalog(files: [("t.json", data)]), detectors: detectors,
-      context: context(home))
+      context: context(home, now: now))
   }
 
   private func events(_ s: ClearlyCore.Scanner) async -> [ScanEvent] {
@@ -154,7 +157,7 @@ struct ScannerTests {
     let home = try TempHome()
     try home.file("Library/Caches/com.kagi.kagimacOS/f", bytes: 1000)
     let found = findings(
-      await events(try scanner(home, [otherCaches], [AppLeftoversDetector()])))
+      await events(try scanner(home, [otherCaches], [AppLeftoversDetector()], now: later)))
     withExtendedLifetime(home) {
       #expect(names(found, "leftovers:") == ["com.kagi.kagimacOS"])
       #expect(names(found, "caches.other-apps").isEmpty)
@@ -234,7 +237,8 @@ struct ScannerTests {
     ]
     let found = findings(
       await events(
-        try scanner(home, [otherCaches, chrome, jetbrains], [AppLeftoversDetector()])))
+        try scanner(
+          home, [otherCaches, chrome, jetbrains], [AppLeftoversDetector()], now: later)))
     let paths = found.flatMap(\.paths).map(\.url.standardizedFileURL.pathComponents)
     withExtendedLifetime(home) {
       // Each file sits under exactly one offered path

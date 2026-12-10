@@ -40,7 +40,7 @@ public struct InUseChecker: Sendable {
     }
     if let hours = spec.modifiedWithinHours {
       let cutoff = now().addingTimeInterval(-hours * 3600)
-      if paths.contains(where: { modifiedSince(cutoff, $0) }) {
+      if paths.contains(where: { Self.modifiedSince(cutoff, $0) }) {
         let text = hours == hours.rounded() ? String(Int(hours)) : String(hours)
         return "Changed in the last \(text) hours"
       }
@@ -58,7 +58,7 @@ public struct InUseChecker: Sendable {
   }
 
   // Path plus immediate children; unreadable existing items count as modified
-  private func modifiedSince(_ cutoff: Date, _ url: URL) -> Bool {
+  static func modifiedSince(_ cutoff: Date, _ url: URL) -> Bool {
     let fm = FileManager.default
     var info = stat()
     if lstat(url.path, &info) != 0 && errno == ENOENT { return false }

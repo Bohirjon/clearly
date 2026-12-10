@@ -129,7 +129,10 @@ public struct AppLeftoversDetector: Detector {
       }
     }
 
+    // An uninstalled app doesn't write; unreadable counts as recent
+    let cutoff = ctx.now.addingTimeInterval(-7 * 86400)
     return groups.values.compactMap { group -> Finding? in
+      if group.urls.contains(where: { InUseChecker.modifiedSince(cutoff, $0) }) { return nil }
       let paths = group.urls.map { ctx.measure($0) }
       guard paths.reduce(0, { $0 + $1.bytes }) > 0 else { return nil }
       return Finding(

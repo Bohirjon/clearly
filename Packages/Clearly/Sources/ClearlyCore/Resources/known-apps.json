@@ -22,5 +22,6 @@
     "CloudKit", "FamilyCircle", "familycircled", "GameKit", "GameStoreKit", "GeoServices",
     "JetPackResourceBundles", "Metadata", "PassKit", "ssu", "TemporaryItems"],
   "keepPrefixes": ["com.android.", "jetbrains.", "com.electron.",
-    "org.cups.", "org.swift.", "org.sparkle-project.", "com.xamarin.", "group.com.facebook."]
+    "org.cups.", "org.swift.", "org.sparkle-project.", "com.xamarin.", "group.com.facebook.",
+    "io.branch.", "org.graalvm."]
 }
