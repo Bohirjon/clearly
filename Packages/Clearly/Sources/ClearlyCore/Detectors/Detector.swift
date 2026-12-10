@@ -8,6 +8,6 @@ public protocol Detector: Sendable {
 
 public enum Detectors {
   public static func all() -> [any Detector] {
-    [AppLeftoversDetector()]
+    [AppLeftoversDetector(), UnusedAppsDetector()]
   }
 }
