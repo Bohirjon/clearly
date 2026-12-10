@@ -1,0 +1,13 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift format lint --strict --recursive Packages App
+      - run: scripts/check-boundaries.sh
+      - run: swift test --package-path Packages/Clearly
+      - run: brew install xcodegen && xcodegen generate && xcodebuild -scheme Clearly -destination 'platform=macOS' build CODE_SIGNING_ALLOWED=NO

@@ -1,0 +1,34 @@
+name: Clearly
+options:
+  deploymentTarget:
+    macOS: "14.0"
+packages:
+  Clearly:
+    path: Packages/Clearly
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: 2.6.0
+targets:
+  Clearly:
+    type: application
+    platform: macOS
+    sources: [App]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.clearly.Clearly
+        ENABLE_HARDENED_RUNTIME: YES
+        SWIFT_VERSION: "6.0"
+        INFOPLIST_FILE: App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App/Clearly.entitlements
+    dependencies:
+      - package: Clearly
+        product: ClearlyCore
+      - package: Clearly
+        product: ClearlyCleaning
+      - package: Sparkle
+        product: Sparkle
+schemes:
+  Clearly:
+    build:
+      targets:
+        Clearly: all
