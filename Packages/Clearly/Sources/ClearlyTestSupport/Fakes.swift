@@ -61,3 +61,11 @@ public struct FakeInstalledApps: InstalledAppsProviding {
 
   public func installedApps() -> [InstalledApp] { apps }
 }
+
+public struct FakeLastOpened: LastOpenedProviding {
+  let dates: [String: Date]
+
+  public init(_ dates: [String: Date] = [:]) { self.dates = dates }
+
+  public func lastOpened(_ url: URL) -> Date? { dates[url.path] }
+}

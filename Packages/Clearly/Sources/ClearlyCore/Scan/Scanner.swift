@@ -18,8 +18,10 @@ public struct Scanner: Sendable {
     self.context = context
   }
 
-  public static func live(home: URL) throws -> Scanner {
-    Scanner(catalog: try .bundled(), detectors: Detectors.all(), context: .live(home: home))
+  public static func live(home: URL, bigFileMinBytes: Int64 = 600 * 1_048_576) throws -> Scanner {
+    Scanner(
+      catalog: try .bundled(), detectors: Detectors.all(),
+      context: .live(home: home, bigFileMinBytes: bigFileMinBytes))
   }
 
   public func scan() -> AsyncStream<ScanEvent> {

@@ -5,6 +5,11 @@ import Testing
 @testable import ClearlySystem
 
 @Suite struct SystemTests {
+  @Test func spotlightLastOpenedIsNilForUnindexedPath() {
+    let url = URL(fileURLWithPath: "/nonexistent/clearly-\(UUID().uuidString)")
+    #expect(SpotlightLastOpened().lastOpened(url) == nil)
+  }
+
   @Test func runnerReturnsOutput() async throws {
     let result = try await ProcessRunner().run("/bin/echo", ["a b"], timeout: .seconds(5))
     #expect(result == CommandResult(exitCode: 0, stdout: "a b\n", stderr: ""))
