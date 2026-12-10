@@ -8,6 +8,8 @@ public struct PathExpander: Sendable {
 
   public func expand(_ pattern: String) -> [URL] {
     var parts = pattern.split(separator: "/", omittingEmptySubsequences: true).map(String.init)
+    // Fail closed on dot components
+    if parts.contains(where: { $0 == "." || $0 == ".." }) { return [] }
     var current: [URL]
     if parts.first == "~" {
       parts.removeFirst()
@@ -39,7 +41,13 @@ public struct PathExpander: Sendable {
 
   private func matches(_ pattern: String, _ name: String) -> Bool {
     if name.hasPrefix(".") && !pattern.hasPrefix(".") { return false }
-    return fnmatch(pattern, name, 0) == 0
+    // Only `*` is a wildcard
+    var escaped = ""
+    for ch in pattern {
+      if "[]?\\".contains(ch) { escaped.append("\\") }
+      escaped.append(ch)
+    }
+    return fnmatch(escaped, name, 0) == 0
   }
 
   private func isSymlink(_ url: URL) -> Bool {
