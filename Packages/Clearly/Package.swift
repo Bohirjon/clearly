@@ -17,6 +17,7 @@ let package = Package(
       dependencies: ["ClearlySystem"],
       resources: [
         .process("Resources/Rules.xcstrings"), .process("Resources/known-apps.json"),
+        .process("Resources/projects.json"),
         .copy("Resources/Rules"),
       ]
     ),
