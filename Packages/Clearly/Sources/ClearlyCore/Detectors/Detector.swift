@@ -11,6 +11,7 @@ public enum Detectors {
     [
       AppLeftoversDetector(), UnusedAppsDetector(), AndroidImagesDetector(),
       AndroidEmulatorsDetector(), JetBrainsVersionsDetector(),
+      SimulatorsDetector(), DockerDetector(), SystemDataDetector(),
     ]
   }
 }
