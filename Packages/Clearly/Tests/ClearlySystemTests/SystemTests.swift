@@ -89,6 +89,19 @@ import Testing
     }
   }
 
+  @Test func installedAppsReadsEmbeddedBundleIDs() throws {
+    let home = try TempHome()
+    try withExtendedLifetime(home) {
+      try makeApp(home, "Apps/Foo.app", id: "com.example.foo", name: "Foo", exe: "F")
+      try makeApp(
+        home, "Apps/Foo.app/Contents/XPCServices/Helper.xpc", id: "org.example.helper",
+        name: "H", exe: "H")
+      let apps = SystemInstalledApps(roots: [home.url.appendingPathComponent("Apps")])
+        .installedApps()
+      #expect(apps.first?.embeddedBundleIDs == ["org.example.helper"])
+    }
+  }
+
   @Test func diskSpaceIsPositive() throws {
     #expect(try DiskSpace.freeBytes(at: URL(fileURLWithPath: "/")) > 0)
   }

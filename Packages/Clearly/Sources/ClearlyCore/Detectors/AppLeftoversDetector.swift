@@ -10,7 +10,12 @@ public struct AppLeftoversDetector: Detector {
     "Application Support", "Caches", "Containers", "Group Containers", "HTTPStorages",
     "Preferences", "Saved Application State", "WebKit", "Logs", "Application Scripts",
   ]
-  private static let suffixes = ["Preferences": ".plist", "Saved Application State": ".savedState"]
+  private static let suffixes = [
+    "Preferences": ".plist", "Saved Application State": ".savedState",
+    "HTTPStorages": ".binarycookies",
+  ]
+  // Folders where plain files are expected
+  private static let fileFolders: Set<String> = ["Preferences", "HTTPStorages"]
 
   private struct KnownApps: Decodable {
     let folders: [String: String]
@@ -36,17 +41,21 @@ public struct AppLeftoversDetector: Detector {
     let vendors = Dictionary(
       known.vendors.map { ($0.key.lowercased(), $0.value) }, uniquingKeysWith: { a, _ in a })
     let apps = ctx.apps.installedApps()
-    let bundleIDs = apps.map { $0.bundleID.lowercased() }
+    let allIDs = apps.flatMap { [$0.bundleID] + $0.embeddedBundleIDs }
+    let bundleIDs = allIDs.map { $0.lowercased() }
     let names = Set(
       apps.flatMap { app -> [String] in
         [
           app.bundleID, (app.fileName as NSString).deletingPathExtension, app.bundleName,
           app.executable,
         ].compactMap { $0?.lowercased() }
-      })
+      }
+    ).union(bundleIDs)
 
     // Vendor and product of each non-Apple app
-    let vendorPairs = Set(apps.filter { !$0.isApple }.map { Self.firstTwo($0.bundleID) })
+    let vendorPairs = Set(
+      apps.filter { !$0.isApple }.flatMap { [$0.bundleID] + $0.embeddedBundleIDs }.map(
+        Self.firstTwo))
 
     func installed(_ name: String) -> Bool {
       let n = name.lowercased()
@@ -62,6 +71,12 @@ public struct AppLeftoversDetector: Detector {
           at: library.appendingPathComponent(folder), includingPropertiesForKeys: nil,
           options: [.skipsHiddenFiles])) ?? []
       for url in entries {
+        let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+        let isDir = values?.isDirectory == true || values?.isSymbolicLink == true
+        let isKnownFile =
+          Self.fileFolders.contains(folder)
+          && url.lastPathComponent.hasSuffix(Self.suffixes[folder] ?? "")
+        if !isDir && !isKnownFile { continue }
         var name = url.lastPathComponent
         if let suffix = Self.suffixes[folder], name.hasSuffix(suffix) {
           name = String(name.dropLast(suffix.count))
@@ -85,7 +100,9 @@ public struct AppLeftoversDetector: Detector {
           let lower = stripped.lowercased()
           if Self.isApple(name.lowercased()) || Self.isApple(lower)
             || known.appleSkipPrefixes.contains(where: { lower.hasPrefix($0) })
-            || known.keepPrefixes.contains(where: { lower.hasPrefix($0) })
+            || known.keepPrefixes.contains(where: {
+              lower.hasPrefix($0) || ("group." + lower).hasPrefix($0)
+            })
           {
             continue
           }
@@ -160,6 +177,9 @@ public struct AppLeftoversDetector: Detector {
       let data = try? Data(contentsOf: url),
       let known = try? JSONDecoder().decode(KnownApps.self, from: data)
     else { return KnownApps(folders: [:], vendors: [:], appleSkipPrefixes: [], keepPrefixes: []) }
-    return known
+    return KnownApps(
+      folders: known.folders, vendors: known.vendors,
+      appleSkipPrefixes: known.appleSkipPrefixes.map { $0.lowercased() },
+      keepPrefixes: known.keepPrefixes.map { $0.lowercased() })
   }
 }

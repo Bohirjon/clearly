@@ -10,11 +10,12 @@ public struct InstalledApp: Sendable, Hashable {
   public let lastUsed: Date?
   public let ownedByCurrentUser: Bool
   public let isApple: Bool
+  public let embeddedBundleIDs: [String]
 
   public init(
     url: URL, bundleID: String, fileName: String, bundleName: String? = nil,
     executable: String? = nil, lastUsed: Date? = nil, ownedByCurrentUser: Bool = true,
-    isApple: Bool = false
+    isApple: Bool = false, embeddedBundleIDs: [String] = []
   ) {
     self.url = url
     self.bundleID = bundleID
@@ -24,6 +25,7 @@ public struct InstalledApp: Sendable, Hashable {
     self.lastUsed = lastUsed
     self.ownedByCurrentUser = ownedByCurrentUser
     self.isApple = isApple
+    self.embeddedBundleIDs = embeddedBundleIDs
   }
 }
 
@@ -58,6 +60,17 @@ public struct SystemInstalledApps: InstalledAppsProviding {
       at: url, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles])) ?? []
   }
 
+  // Bundles one level inside the app, links not followed
+  private static func embeddedIDs(in app: URL) -> [String] {
+    ["Contents/XPCServices", "Contents/PlugIns", "Contents/Library/LoginItems", "Contents/Helpers"]
+      .flatMap { children(app.appendingPathComponent($0)) }
+      .filter { (try? $0.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink != true }
+      .compactMap {
+        let info = NSDictionary(contentsOf: $0.appendingPathComponent("Contents/Info.plist"))
+        return (info as? [String: Any])?["CFBundleIdentifier"] as? String
+      }
+  }
+
   private static func app(at url: URL) -> InstalledApp? {
     let plistURL = url.appendingPathComponent("Contents/Info.plist")
     guard let info = NSDictionary(contentsOf: plistURL) as? [String: Any],
@@ -74,7 +87,8 @@ public struct SystemInstalledApps: InstalledAppsProviding {
       executable: info["CFBundleExecutable"] as? String,
       lastUsed: lastUsed,
       ownedByCurrentUser: (owner as? NSNumber)?.uint32Value == getuid(),
-      isApple: bundleID.hasPrefix("com.apple."))
+      isApple: bundleID.hasPrefix("com.apple."),
+      embeddedBundleIDs: embeddedIDs(in: url))
   }
 }
 

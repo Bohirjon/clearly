@@ -18,5 +18,6 @@
     "UBF8T346G9.Office": ["com.microsoft."]
   },
   "appleSkipPrefixes": ["is.workflow."],
-  "keepPrefixes": ["com.android.", "jetbrains.", "com.electron."]
+  "keepPrefixes": ["com.android.", "jetbrains.", "com.electron.",
+    "org.cups.", "org.swift.", "org.sparkle-project.", "com.xamarin.", "group.com.facebook."]
 }

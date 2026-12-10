@@ -222,4 +222,33 @@ struct AppLeftoversDetectorTests {
       ["Application Support/BraveSoftware"], apps: [app("com.brave.Browser.beta", file: "B.app")])
     #expect(brave.isEmpty)
   }
+
+  @Test func embeddedBundleIDTreatedAsInstalled() async throws {
+    let telegram = InstalledApp(
+      url: URL(fileURLWithPath: "/Applications/Telegram.app"), bundleID: "ru.keepcoder.Telegram",
+      fileName: "Telegram.app", embeddedBundleIDs: ["org.telegram.CallsMediaHelper"])
+    let found = try await ids(["Containers/org.telegram.calls.RemoteVideo"], apps: [telegram])
+    #expect(found.isEmpty)
+  }
+
+  @Test func sharedToolchainIDsNeverFlagged() async throws {
+    let found = try await ids([
+      "Preferences/org.cups.PrintingPrefs.plist", "Group Containers/group.com.facebook.family",
+      "Caches/org.swift.swiftpm", "Preferences/org.sparkle-project.Sparkle.Autoupdate.plist",
+      "Preferences/com.xamarin.mlaunch.plist",
+    ])
+    #expect(found.isEmpty)
+  }
+
+  @Test func onlyDirectoriesAndKnownFileTypes() async throws {
+    let home = try TempHome()
+    try home.file("Library/Logs/warp.log.old.1", bytes: 100)
+    try home.file("Library/HTTPStorages/com.x.y.binarycookies", bytes: 100)
+    try home.file("Library/Caches/com.x.y/data", bytes: 100)
+    let found = await run(home)
+    withExtendedLifetime(home) {
+      #expect(found.map(\.id) == ["leftovers:com.x.y"])
+      #expect(found[0].paths.count == 2)
+    }
+  }
 }
