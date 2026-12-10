@@ -85,4 +85,73 @@ struct InUseCheckerTests {
     try FileManager.default.setAttributes([.modificationDate: old], ofItemAtPath: dir.path)
     #expect(checker(now: now).reason(for: InUseSpec(modifiedWithinHours: 24), paths: [dir]) == nil)
   }
+
+  @Test func ownOwnRecentMtimeTriggersWithoutChildren() throws {
+    let home = try TempHome()
+    defer { withExtendedLifetime(home) {} }
+    let now = Date()
+    let file = try home.file("f", modified: now.addingTimeInterval(-3600))
+    #expect(
+      checker(now: now).reason(for: InUseSpec(modifiedWithinHours: 2), paths: [file])
+        == "Changed in the last 2 hours")
+  }
+
+  @Test func windowShorterThanChildAgeIsFree() throws {
+    let home = try TempHome()
+    defer { withExtendedLifetime(home) {} }
+    let now = Date()
+    let old = now.addingTimeInterval(-100 * 3600)
+    let dir = try home.dir("cache")
+    try home.file("cache/f", modified: now.addingTimeInterval(-3600))
+    try FileManager.default.setAttributes([.modificationDate: old], ofItemAtPath: dir.path)
+    #expect(checker(now: now).reason(for: InUseSpec(modifiedWithinHours: 0.5), paths: [dir]) == nil)
+  }
+
+  @Test func earlierReasonsWin() throws {
+    let home = try TempHome()
+    defer { withExtendedLifetime(home) {} }
+    let now = Date()
+    let file = try home.file("f", modified: now)
+    let list = FakeProcessList(
+      bundleIDs: ["a.b"], executables: ["gradle"], arguments: [["qemu", "-avd", "P"]])
+    let c = checker(list, now: now)
+    var spec = InUseSpec(
+      apps: ["a.b"], processes: ["gradle"], modifiedWithinHours: 1, emulator: "P")
+    #expect(c.reason(for: spec, paths: [file]) == "a.b is running")
+    spec.apps = []
+    #expect(c.reason(for: spec, paths: [file]) == "gradle is running")
+    spec.processes = []
+    #expect(c.reason(for: spec, paths: [file]) == "Emulator \"P\" is running")
+    spec.emulator = nil
+    #expect(c.reason(for: spec, paths: [file]) == "Changed in the last 1 hours")
+  }
+
+  @Test func ownerAppRunningIgnoresOtherFolders() {
+    let c = checker(FakeProcessList(bundleIDs: ["other.app"]))
+    let path = URL(fileURLWithPath: "/h/Library/Caches/com.example.idle")
+    #expect(c.reason(for: InUseSpec(ownerAppRunning: true), paths: [path]) == nil)
+  }
+
+  @Test func unreadableExistingDirectoryIsConservative() throws {
+    let home = try TempHome()
+    let dir = try home.dir("locked")
+    try home.file("locked/f")
+    let old = Date().addingTimeInterval(-100 * 3600)
+    try FileManager.default.setAttributes([.modificationDate: old], ofItemAtPath: dir.path)
+    try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: dir.path)
+    defer {
+      try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: dir.path)
+      withExtendedLifetime(home) {}
+    }
+    #expect(
+      checker().reason(for: InUseSpec(modifiedWithinHours: 24), paths: [dir])
+        == "Changed in the last 24 hours")
+  }
+
+  @Test func missingPathIsFree() throws {
+    let home = try TempHome()
+    defer { withExtendedLifetime(home) {} }
+    let missing = home.url.appendingPathComponent("nope")
+    #expect(checker().reason(for: InUseSpec(modifiedWithinHours: 24), paths: [missing]) == nil)
+  }
 }

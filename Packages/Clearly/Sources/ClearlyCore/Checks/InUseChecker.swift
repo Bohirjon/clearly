@@ -57,16 +57,21 @@ public struct InUseChecker: Sendable {
     zip(args, args.dropFirst()).contains { $0 == flag && $1 == value }
   }
 
-  // Path plus immediate children
+  // Path plus immediate children; unreadable existing items count as modified
   private func modifiedSince(_ cutoff: Date, _ url: URL) -> Bool {
-    let keys: Set<URLResourceKey> = [.contentModificationDateKey]
-    let children =
-      (try? FileManager.default.contentsOfDirectory(
-        at: url, includingPropertiesForKeys: Array(keys))) ?? []
-    return ([url] + children).contains { item in
-      guard let date = try? item.resourceValues(forKeys: keys).contentModificationDate else {
-        return false
-      }
+    let fm = FileManager.default
+    var info = stat()
+    if lstat(url.path, &info) != 0 && errno == ENOENT { return false }
+    guard let attrs = try? fm.attributesOfItem(atPath: url.path),
+      let own = attrs[.modificationDate] as? Date
+    else { return true }
+    if own > cutoff { return true }
+    guard attrs[.type] as? FileAttributeType == .typeDirectory else { return false }
+    guard let names = try? fm.contentsOfDirectory(atPath: url.path) else { return true }
+    return names.contains { name in
+      let child = url.appendingPathComponent(name).path
+      guard let date = (try? fm.attributesOfItem(atPath: child))?[.modificationDate] as? Date
+      else { return true }
       return date > cutoff
     }
   }
