@@ -6,6 +6,6 @@ Please report these privately, not in a public issue:
 
 https://github.com/Bohirjon/clearly/security/advisories/new
 
-That is GitHub's private vulnerability reporting. Include what you did, what Clearly deleted, and the macOS and Clearly versions. Help > Copy diagnostics in the app gives you the details with the home folder replaced by `~`.
+That is GitHub's private vulnerability reporting. Include what you did, what Clearly deleted, and the macOS and Clearly versions. Help > Copy Diagnostics in the app gives you the details with the home folder replaced by `~`.
 
 For anything else (a wrong explanation, a rule that should be removed, a crash), open a normal issue.

@@ -84,6 +84,21 @@ struct DiskInfo: Equatable {
     scan.findings.filter { scan.selection.ids.contains($0.id) }.sorted { $0.bytes > $1.bytes }
   }
 
+  static let appVersion =
+    Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+
+  // Last scan's findings; home already anonymized
+  func copyDiagnostics() {
+    let os = ProcessInfo.processInfo.operatingSystemVersion
+    var text = Diagnostics.report(
+      findings: scan.findings, appVersion: Self.appVersion,
+      osVersion: "\(os.majorVersion).\(os.minorVersion).\(os.patchVersion)",
+      home: URL.homeDirectory)
+    if scan.findings.isEmpty && scan.scannedAt == nil { text += "\nNo scan yet" }
+    NSPasteboard.general.clearContents()
+    NSPasteboard.general.setString(text, forType: .string)
+  }
+
   func startClean() {
     guard phase == .results, !scan.isScanning else { return }
     let findings = selectedFindings

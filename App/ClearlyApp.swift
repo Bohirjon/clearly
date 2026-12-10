@@ -1,4 +1,5 @@
 import AppKit
+import Sparkle
 import SwiftUI
 
 @main
@@ -12,15 +13,25 @@ struct ClearlyApp: App {
     }
     .defaultSize(width: 900, height: 640)
     .windowResizability(.contentMinSize)
-    .commands { CommandGroup(replacing: .newItem) {} }
+    .commands {
+      CommandGroup(replacing: .newItem) {}
+      CommandGroup(after: .appInfo) {
+        Button("Check for Updates…") { delegate.updater.updater.checkForUpdates() }
+      }
+      CommandGroup(replacing: .help) {
+        Button("Copy Diagnostics") { delegate.model.copyDiagnostics() }
+      }
+    }
 
-    // Filled in T21
-    Settings { EmptyView() }
+    Settings { SettingsView(updater: delegate.updater.updater) }
   }
 }
 
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
   let model = AppModel()
+  // Daily check per Info.plist
+  let updater = SPUStandardUpdaterController(
+    startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
 
   // Cleaning carries on with the window closed
   func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

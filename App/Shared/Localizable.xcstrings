@@ -209,6 +209,12 @@
     "Cancel" : {
 
     },
+    "Check for Updates…" : {
+
+    },
+    "Check for updates automatically" : {
+
+    },
     "Checked developer tools, caches, apps, leftovers and downloads just now. Caches grow back over time, so a scan every few weeks is plenty." : {
 
     },
@@ -243,6 +249,9 @@
     "Clearly" : {
 
     },
+    "Clearly %@" : {
+
+    },
     "Clearly looks through developer tools, caches, apps you don’t use, leftovers and downloads. Nothing is deleted until you’ve reviewed it." : {
 
     },
@@ -256,6 +265,9 @@
 
     },
     "Continue without" : {
+
+    },
+    "Copy Diagnostics" : {
 
     },
     "Couldn’t clean" : {
@@ -357,6 +369,9 @@
 
     },
     "Freed so far: about %@" : {
+
+    },
+    "General" : {
 
     },
     "Grant Full Disk Access…" : {
@@ -511,6 +526,9 @@
 
     },
     "System Settings › Privacy & Security › **Full Disk Access**" : {
+
+    },
+    "This is the only time Clearly connects to the internet. Turn it off to keep Clearly fully offline." : {
 
     },
     "Turn on the switch next to Clearly, then come back here." : {

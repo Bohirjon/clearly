@@ -33,4 +33,4 @@ body:
     id: diagnostics
     attributes:
       label: Diagnostics
-      description: Help > Copy diagnostics, then paste here. Paths are already anonymized.
+      description: Help > Copy Diagnostics, then paste here. Paths are already anonymized.
