@@ -2,13 +2,13 @@
 
 [![CI](https://github.com/Bohirjon/clearly/actions/workflows/ci.yml/badge.svg)](https://github.com/Bohirjon/clearly/actions/workflows/ci.yml)
 
-Clearly is the Mac storage cleaner that tells you why. Every item it finds says what it is, what happens if you delete it, and whether it is safe. It also checks that nothing is using the item before it deletes anything. It starts with developer tools (Xcode, NuGet, Gradle, JetBrains, Android emulators, Docker) and also covers app caches, leftovers from deleted apps, unused apps, old downloads, iPhone backups and the Trash.
+Clearly is the Mac storage cleaner that tells you why. Every item it finds says what it is, what happens if you delete it, and whether it is safe. Where an item belongs to an app or tool Clearly can check, it makes sure that app or tool is not running before it deletes anything. It starts with developer tools (Xcode, NuGet, Gradle, JetBrains, Android emulators, Docker) and also covers app caches, leftovers from deleted apps, unused apps, old downloads, iPhone backups and the Trash.
 
 ## What it does
 
 - Finds space you can get back and shows a plain-language explanation for each item.
 - Labels each item Safe, Review or Keep, and says whether it comes back on its own, downloads again when needed, or is gone for good.
-- Checks that the app or tool is not running, at scan time and again right before deleting.
+- For browser and app caches, apps, emulators and other items with a known owner, checks that the owner is not running, at scan time and again right before deleting. Most developer caches have no such check yet.
 - Sends files you made or installed to the Trash. Deletes caches that regenerate.
 - Keeps a history of everything it removed.
 

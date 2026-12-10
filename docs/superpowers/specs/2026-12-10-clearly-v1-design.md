@@ -329,7 +329,8 @@ One Swift package, `Packages/Clearly`, with these targets:
 
 ```
 App (SwiftUI, Xcode target) ─┬─▶ ClearlyCore
-                             └─▶ ClearlyCleaning ─▶ ClearlyCore ─▶ ClearlySystem
+                             ├─▶ ClearlyCleaning ─▶ ClearlyCore ─▶ ClearlySystem
+                             └─▶ ClearlySystem
 clearly (CLI executable) ──────────────────────▶ ClearlyCore
 ClearlyTestSupport (TempHome, fakes) ─▶ ClearlySystem, ClearlyCore   (tests only)
 ```

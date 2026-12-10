@@ -43,7 +43,7 @@ Use [Conventional Commits](https://www.conventionalcommits.org/), for example `f
 |---|---|
 | `ClearlySystem` | Know about rules, findings or cleaning. |
 | `ClearlyCore` | Remove, move or modify any file. Read-only. |
-| `ClearlyCleaning` | Expose `SafetyGuard` or any raw delete helper publicly. The public entry points are `Cleaner.clean(_:)` and `Cleaner.emptyFromTrash(_:)`, which always run the guard. |
+| `ClearlyCleaning` | Expose `SafetyGuard` or any raw delete helper publicly. The public entry points are `Cleaner.clean(_:onItem:)` and `Cleaner.emptyFromTrash(_:cleanupID:)`, which always run the guard. |
 | `clearly` (CLI) | Depend on `ClearlyCleaning` or clean anything in v1. |
 | App | Contain scanning or cleaning logic. |
 

@@ -103,7 +103,7 @@ An item with action `trash` must have `regrowth` set to `gone`.
 - `delete`: for regenerable data.
 - `trash`: for anything the user made or installed (downloads, apps, backups). Recoverable from the Trash.
 
-Clearly never touches `com.apple.*` items unless a rule names them, and only works inside your home folder.
+Clearly never touches `com.apple.*` or `group.com.apple.*` items, even when a rule names them. It works only inside your home folder; the one exception is moving an app you own from `/Applications` to the Trash.
 
 ## Overlaps
 
