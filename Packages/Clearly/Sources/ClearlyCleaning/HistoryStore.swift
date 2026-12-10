@@ -14,10 +14,13 @@ public struct HistoryEntry: Codable, Sendable, Equatable {
   public let bytes: Int64
   public let phase: Phase
   public let note: String?
+  // Part of bytes moved to Trash; nil in entries written before it existed
+  public let trashedBytes: Int64?
 
   public init(
     date: Date = Date(), cleanupID: UUID, findingID: String, title: String, action: ActionKind,
-    paths: [String], commands: [CleanCommand], bytes: Int64, phase: Phase, note: String? = nil
+    paths: [String], commands: [CleanCommand], bytes: Int64, phase: Phase, note: String? = nil,
+    trashedBytes: Int64? = nil
   ) {
     self.date = date
     self.cleanupID = cleanupID
@@ -29,6 +32,7 @@ public struct HistoryEntry: Codable, Sendable, Equatable {
     self.bytes = bytes
     self.phase = phase
     self.note = note
+    self.trashedBytes = trashedBytes
   }
 }
 

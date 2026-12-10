@@ -282,6 +282,48 @@ struct CleanerTests {
     #expect(!exists(cache) && !exists(support))
   }
 
+  @Test func cachesOnlyTrashFindingRecordsNoTrashedBytes() async throws {
+    let id = "com.example.clearly-test-\(UUID().uuidString)"
+    let cache = try home.file("Library/Caches/\(id)/c").deletingLastPathComponent()
+    let report = await cleaner().clean([finding("left", action: .trash, paths: [cache])])
+    #expect(report.trashedURLs.isEmpty)
+    let final = try await history.load().last
+    #expect(final?.phase == .cleaned)
+    #expect(final?.trashedBytes == 0)
+  }
+
+  @Test func mixedFindingRecordsOnlyTrashedPathBytes() async throws {
+    let id = "com.example.clearly-test-\(UUID().uuidString)"
+    let cache = try home.file("Library/Caches/\(id)/c").deletingLastPathComponent()
+    let support = try home.file("Library/Application Support/\(id)/s").deletingLastPathComponent()
+    var f = finding("left", action: .trash)
+    f.paths = [
+      MeasuredPath(url: cache, bytes: 7, partial: false),
+      MeasuredPath(url: support, bytes: 5, partial: false),
+    ]
+    let report = await cleaner().clean([f])
+    defer { for url in report.trashedURLs { try? FileManager.default.removeItem(at: url) } }
+    let final = try await history.load().last
+    #expect(final?.bytes == 12)
+    #expect(final?.trashedBytes == 5)
+  }
+
+  @Test func historyLineWithoutTrashedBytesDecodes() async throws {
+    let line = """
+      {"action":"trash","bytes":12,"cleanupID":"\(UUID().uuidString)","commands":[],\
+      "date":"2026-11-14T09:12:00Z","findingID":"old","paths":["/x"],"phase":"cleaned",\
+      "title":"Old"}
+
+      """
+    let file = home.url.appending(path: "state/history.jsonl")
+    try FileManager.default.createDirectory(
+      at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try Data(line.utf8).write(to: file)
+    let entries = try await history.load()
+    #expect(entries.map(\.findingID) == ["old"])
+    #expect(entries.first?.trashedBytes == nil)
+  }
+
   @Test func commandRunsFixedArgv() async throws {
     #expect(
       CleanCommand.simctlDeleteUnavailable.argv == ["xcrun", "simctl", "delete", "unavailable"])

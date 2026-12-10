@@ -104,37 +104,39 @@ public actor Cleaner {
     guard f.safety != .keep, !f.isInfoOnly else {
       return .skipped(reason: f.keepReason ?? "Nothing to clean")
     }
-    func entry(_ phase: HistoryEntry.Phase, _ bytes: Int64, _ note: String?) -> HistoryEntry {
+    func entry(
+      _ phase: HistoryEntry.Phase, _ bytes: Int64, _ note: String?, trashedBytes: Int64? = nil
+    ) -> HistoryEntry {
       HistoryEntry(
         cleanupID: cleanupID, findingID: f.id, title: f.title, action: f.action,
         paths: f.paths.map(\.url.path), commands: f.commands, bytes: bytes, phase: phase,
-        note: note)
+        note: note, trashedBytes: trashedBytes)
     }
     // No history, no action
     do { try await history.append(entry(.started, f.bytes, nil)) } catch {
       log.error("History write failed: \(error)")
       return .failed(message: "Couldn’t write history: \(error.localizedDescription)")
     }
-    let (outcome, bytes) = await act(f, trashed: &trashed)
+    let (outcome, bytes, toTrash) = await act(f, trashed: &trashed)
     let final =
       switch outcome {
-      case .cleaned(let freed): entry(.cleaned, freed, nil)
-      case .skipped(let reason): entry(.skipped, 0, reason)
-      case .failed(let message): entry(.failed, bytes, message)
+      case .cleaned(let freed): entry(.cleaned, freed, nil, trashedBytes: toTrash)
+      case .skipped(let reason): entry(.skipped, 0, reason, trashedBytes: 0)
+      case .failed(let message): entry(.failed, bytes, message, trashedBytes: toTrash)
       }
     do { try await history.append(final) } catch { log.error("History write failed: \(error)") }
     return outcome
   }
 
-  // Outcome plus bytes freed before any failure
-  private func act(_ f: Finding, trashed: inout [URL]) async -> (CleanOutcome, Int64) {
+  // Outcome, bytes freed before any failure, and the part moved to Trash
+  private func act(_ f: Finding, trashed: inout [URL]) async -> (CleanOutcome, Int64, Int64) {
     guard let spec = inUseSpec(f) else {
-      return (.failed(message: "Not moved: couldn’t identify the app."), 0)
+      return (.failed(message: "Not moved: couldn’t identify the app."), 0, 0)
     }
     if let reason = inUse.reason(for: spec, paths: f.paths.map(\.url)) {
-      return (.skipped(reason: "Now in use: \(reason)"), 0)
+      return (.skipped(reason: "Now in use: \(reason)"), 0, 0)
     }
-    if f.action == .command { return (await runCommands(f), 0) }
+    if f.action == .command { return (await runCommands(f), 0, 0) }
     return removePaths(f, trashed: &trashed)
   }
 
@@ -206,10 +208,11 @@ public actor Cleaner {
     return .cleaned(bytes: f.bytes)
   }
 
-  // Outcome plus bytes freed before any failure
-  private func removePaths(_ f: Finding, trashed: inout [URL]) -> (CleanOutcome, Int64) {
+  // Outcome, bytes freed before any failure, and the part moved to Trash
+  private func removePaths(_ f: Finding, trashed: inout [URL]) -> (CleanOutcome, Int64, Int64) {
     let toTrash = Set(f.trashPaths(home: home))
     var freed: Int64 = 0
+    var toTrashBytes: Int64 = 0
     var gone = 0
     var failure: String?
     for path in f.paths {
@@ -225,6 +228,7 @@ public actor Cleaner {
           var result: NSURL?
           try FileManager.default.trashItem(at: url, resultingItemURL: &result)
           if let result { trashed.append(result as URL) }
+          toTrashBytes += path.bytes
           log.info("Trashed \(url.path, privacy: .private)")
         } else if f.deleteContentsOnly {
           try removeChildren(of: url)
@@ -241,9 +245,9 @@ public actor Cleaner {
         failure = failure ?? message(for: error)
       }
     }
-    if let failure { return (.failed(message: failure), freed) }
-    if gone == f.paths.count { return (.skipped(reason: "Already gone"), 0) }
-    return (.cleaned(bytes: freed), freed)
+    if let failure { return (.failed(message: failure), freed, toTrashBytes) }
+    if gone == f.paths.count { return (.skipped(reason: "Already gone"), 0, 0) }
+    return (.cleaned(bytes: freed), freed, toTrashBytes)
   }
 
   // Children only, hidden included, each guarded

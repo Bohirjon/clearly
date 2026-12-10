@@ -121,7 +121,7 @@ private struct CleanupCard: View {
     switch entry.phase {
     case .cleaned:
       if item.isEmptyTrash { return String(localized: "Emptied from Trash") }
-      return entry.action == .trash
+      return item.trashedBytes > 0
         ? String(localized: "Moved to Trash") : String(localized: "Deleted")
     case .skipped:
       return note.isEmpty ? String(localized: "Skipped") : String(localized: "Skipped — \(note)")

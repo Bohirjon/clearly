@@ -12,6 +12,8 @@ import os
 
     var id: String { entry.findingID }
     var isEmptyTrash: Bool { entry.findingID == HistoryModel.emptyTrashID }
+    // Old entries lack the split; fall back to the action
+    var trashedBytes: Int64 { entry.trashedBytes ?? (entry.action == .trash ? entry.bytes : 0) }
   }
 
   struct Cleanup: Identifiable {
@@ -63,13 +65,13 @@ import os
     let entries = order.compactMap { id in
       last[id].map { Item(entry: $0, size: size[id] ?? $0.bytes) }
     }
-    let items = entries.filter { !$0.isEmptyTrash }.map(\.entry)
-    let done = items.filter { $0.phase == .cleaned }
-    let trashed = done.filter { $0.action == .trash }.reduce(0) { $0 + $1.bytes }
-    let deleted = done.filter { $0.action != .trash }.reduce(0) { $0 + $1.bytes }
+    let items = entries.filter { !$0.isEmptyTrash }
+    let done = items.filter { $0.entry.phase == .cleaned }
+    let trashed = done.reduce(0) { $0 + $1.trashedBytes }
+    let deleted = done.reduce(0) { $0 + $1.entry.bytes } - trashed
     // Emptying the Trash frees what went there
     let emptied = last[emptyTrashID]?.phase == .cleaned
-    let skipped = items.count(where: { $0.phase == .skipped })
+    let skipped = items.count(where: { $0.entry.phase == .skipped })
     return Cleanup(
       id: id, date: log.map(\.date).min() ?? .distantPast, entries: entries,
       freedBytes: deleted + (emptied ? trashed : 0), trashedBytes: trashed,
