@@ -1,0 +1,36 @@
+name: Suggest a cleanup
+description: A folder or tool whose space Clearly should offer to reclaim
+labels: [rule]
+body:
+  - type: input
+    id: tool
+    attributes:
+      label: App or tool
+    validations:
+      required: true
+  - type: input
+    id: path
+    attributes:
+      label: Folder path
+      description: Use ~ for your home folder.
+      placeholder: ~/Library/Caches/Example
+    validations:
+      required: true
+  - type: input
+    id: size
+    attributes:
+      label: Typical size
+    validations:
+      required: true
+  - type: textarea
+    id: safe
+    attributes:
+      label: How you know it is safe to delete
+      description: What the app does when the folder is gone, and whether your own data lives there.
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      description: Docs or a discussion that backs this up, if any.

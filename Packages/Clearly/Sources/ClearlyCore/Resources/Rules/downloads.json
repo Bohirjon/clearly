@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "downloads.old-installers",
+      "title": "Old installers",
+      "category": "downloads",
+      "group": "Downloads",
+      "paths": [
+        "~/Downloads/*.dmg",
+        "~/Downloads/*.pkg",
+        "~/Downloads/*.zip"
+      ],
+      "safety": "review",
+      "regrowth": "gone",
+      "action": "trash",
+      "explanation": "Installer and archive files in your Downloads folder that you have not touched for over a month.",
+      "ifDeleted": "They move to the Trash, where you can put them back until you empty it.",
+      "granularity": "each",
+      "minAgeDays": 30
+    },
+    {
+      "id": "downloads.old-downloads",
+      "title": "Old downloads",
+      "category": "downloads",
+      "group": "Downloads",
+      "paths": [
+        "~/Downloads/*"
+      ],
+      "safety": "review",
+      "regrowth": "gone",
+      "action": "trash",
+      "explanation": "Large files in your Downloads folder that you have not touched for over three months.",
+      "ifDeleted": "They move to the Trash, where you can put them back until you empty it.",
+      "granularity": "each",
+      "minAgeDays": 90,
+      "minSizeMB": 50,
+      "catchAll": true
+    },
+    {
+      "id": "ios.backups",
+      "title": "iPhone and iPad backups",
+      "category": "downloads",
+      "group": "Device backups",
+      "paths": [
+        "~/Library/Application Support/MobileSync/Backup/*"
+      ],
+      "safety": "review",
+      "regrowth": "gone",
+      "action": "trash",
+      "explanation": "Backups of your iPhone or iPad stored on this Mac.",
+      "ifDeleted": "They move to the Trash, where you can put them back until you empty it. After that, you could not restore a device from them.",
+      "granularity": "each"
+    },
+    {
+      "id": "system.trash",
+      "title": "Trash",
+      "category": "system",
+      "group": "Trash",
+      "paths": [
+        "~/.Trash"
+      ],
+      "safety": "review",
+      "regrowth": "gone",
+      "action": "delete",
+      "explanation": "Items you have already moved to the Trash.",
+      "ifDeleted": "They are removed for good and cannot be put back.",
+      "deleteContentsOnly": true
+    }
+  ]
+}

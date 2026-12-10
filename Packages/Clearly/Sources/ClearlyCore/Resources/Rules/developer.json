@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "xcode.xctestdevices",
+      "title": "Xcode test simulator copies",
+      "category": "developer",
+      "group": "Xcode",
+      "paths": [
+        "~/Library/Developer/XCTestDevices"
+      ],
+      "safety": "safe",
+      "regrowth": "regenerates",
+      "action": "delete",
+      "explanation": "Copies of simulators that Xcode makes when it runs tests in parallel.",
+      "ifDeleted": "Xcode makes fresh copies the next time you run tests.",
+      "deleteContentsOnly": true
+    },
+    {
+      "id": "xcode.derived-data",
+      "title": "Xcode build files",
+      "category": "developer",
+      "group": "Xcode",
+      "paths": [
+        "~/Library/Developer/Xcode/DerivedData"
+      ],
+      "safety": "safe",
+      "regrowth": "regenerates",
+      "action": "delete",
+      "explanation": "Temporary files Xcode creates while building your projects.",
+      "ifDeleted": "Xcode rebuilds them the next time you build, which can take a little longer once.",
+      "deleteContentsOnly": true
+    },
+    {
+      "id": "xcode.ios-device-support",
+      "title": "Xcode iPhone and iPad support files",
+      "category": "developer",
+      "group": "Xcode",
+      "paths": [
+        "~/Library/Developer/Xcode/iOS DeviceSupport/*"
+      ],
+      "safety": "review",
+      "regrowth": "redownloads",
+      "action": "delete",
+      "explanation": "Files Xcode saves for each iOS version of a device you have connected for development.",
+      "ifDeleted": "Xcode copies them from the device again the next time you connect it, which can take a few minutes.",
+      "granularity": "each"
+    },
+    {
+      "id": "nuget.packages",
+      "title": "NuGet packages",
+      "category": "developer",
+      "group": "NuGet",
+      "paths": [
+        "~/.nuget/packages",
+        "~/.local/share/NuGet/http-cache"
+      ],
+      "safety": "safe",
+      "regrowth": "redownloads",
+      "action": "delete",
+      "explanation": "Downloaded .NET libraries that your projects share.",
+      "ifDeleted": "Your projects download what they need again the next time they build.",
+      "deleteContentsOnly": true,
+      "references": [
+        "https://learn.microsoft.com/en-us/nuget/consume-packages/managing-the-global-packages-and-cache-folders"
+      ]
+    },
+    {
+      "id": "npm.cache",
+      "title": "npm cache",
+      "category": "developer",
+      "group": "npm",
+      "paths": [
+        "~/.npm/_cacache"
+      ],
+      "safety": "safe",
+      "regrowth": "redownloads",
+      "action": "delete",
+      "explanation": "Packages npm has downloaded before, kept so installs are faster.",
+      "ifDeleted": "npm downloads packages again when you next install them.",
+      "references": [
+        "https://docs.npmjs.com/cli/commands/npm-cache"
+      ]
+    },
+    {
+      "id": "gradle.caches",
+      "title": "Gradle caches",
+      "category": "developer",
+      "group": "Gradle",
+      "paths": [
+        "~/.gradle/caches"
+      ],
+      "safety": "safe",
+      "regrowth": "redownloads",
+      "action": "delete",
+      "explanation": "Libraries and build results Gradle keeps to speed up building.",
+      "ifDeleted": "Gradle downloads and builds them again the next time you build a project.",
+      "references": [
+        "https://docs.gradle.org/current/userguide/directory_layout.html"
+      ]
+    },
+    {
+      "id": "jetbrains.caches",
+      "title": "JetBrains caches",
+      "category": "developer",
+      "group": "JetBrains",
+      "paths": [
+        "~/Library/Caches/JetBrains/*/caches",
+        "~/Library/Caches/JetBrains/*/index"
+      ],
+      "safety": "safe",
+      "regrowth": "regenerates",
+      "action": "delete",
+      "explanation": "Index and cache files used by JetBrains tools such as IntelliJ IDEA and Rider. Your saved file history is not included.",
+      "ifDeleted": "The tools rebuild them when you next open a project, so the first start may be slower.",
+      "references": [
+        "https://www.jetbrains.com/help/idea/directories-used-by-the-ide-to-store-settings-caches-plugins-and-logs.html"
+      ]
+    },
+    {
+      "id": "browsers.puppeteer-playwright",
+      "title": "Puppeteer and Playwright browsers",
+      "category": "developer",
+      "group": "Test browsers",
+      "paths": [
+        "~/.cache/puppeteer",
+        "~/Library/Caches/ms-playwright"
+      ],
+      "safety": "review",
+      "regrowth": "redownloads",
+      "action": "delete",
+      "explanation": "Browsers that testing tools download for automated tests.",
+      "ifDeleted": "Your browser tests stop working until you download the browsers again with npx playwright install or npx puppeteer browsers install.",
+      "references": [
+        "https://pptr.dev/guides/configuration",
+        "https://playwright.dev/docs/browsers"
+      ]
+    },
+    {
+      "id": "homebrew.cache",
+      "title": "Homebrew downloads",
+      "category": "developer",
+      "group": "Homebrew",
+      "paths": [
+        "~/Library/Caches/Homebrew"
+      ],
+      "safety": "safe",
+      "regrowth": "redownloads",
+      "action": "delete",
+      "explanation": "Installers and packages Homebrew has downloaded before.",
+      "ifDeleted": "Homebrew downloads them again when you next install or update something.",
+      "references": [
+        "https://docs.brew.sh/Manpage"
+      ]
+    },
+    {
+      "id": "pip.cache",
+      "title": "pip cache",
+      "category": "developer",
+      "group": "Python",
+      "paths": [
+        "~/Library/Caches/pip"
+      ],
+      "safety": "safe",
+      "regrowth": "redownloads",
+      "action": "delete",
+      "explanation": "Python packages pip has downloaded before, kept so installs are faster.",
+      "ifDeleted": "pip downloads packages again when you next install them.",
+      "references": [
+        "https://pip.pypa.io/en/stable/topics/caching/"
+      ]
+    },
+    {
+      "id": "pnpm.cache",
+      "title": "pnpm cache",
+      "category": "developer",
+      "group": "pnpm",
+      "paths": [
+        "~/Library/Caches/pnpm"
+      ],
+      "safety": "safe",
+      "regrowth": "redownloads",
+      "action": "delete",
+      "explanation": "Package information pnpm keeps to speed up installs.",
+      "ifDeleted": "pnpm fetches it again when you next install packages.",
+      "references": [
+        "https://pnpm.io/cli/store"
+      ]
+    },
+    {
+      "id": "yarn.cache",
+      "title": "Yarn cache",
+      "category": "developer",
+      "group": "Yarn",
+      "paths": [
+        "~/Library/Caches/Yarn"
+      ],
+      "safety": "safe",
+      "regrowth": "redownloads",
+      "action": "delete",
+      "explanation": "Packages Yarn has downloaded before, kept so installs are faster.",
+      "ifDeleted": "Yarn downloads packages again when you next install them."
+    }
+  ]
+}

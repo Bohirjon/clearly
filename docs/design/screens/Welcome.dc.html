@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Clearly — Welcome</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.light{--win:#F5F5F7;--winClear:rgba(245,245,247,0);--card:#FFFFFF;--fill2:#F3F3F6;--line:#E6E6EA;--line2:#D1D1D6;--text:#1D1D1F;--text2:#6C6C70;--accent:#007AFF;--accentInk:#0060DF;--accentSoft:#E5EFFD;--tint:#0066D6;--safeBg:#E3F3E7;--safeFg:#1A6A32;--revBg:#FBEBD2;--revFg:#874D00;--keepBg:#ECECEF;--keepFg:#545458;--track:#E3E3E8;--used:#AEAEB2;--glassBg:rgba(255,255,255,.6);--glassBlur:blur(18px) saturate(190%);--glassEdge:inset 0 1px 0.5px rgba(255,255,255,.95),inset 0 -0.5px 0.5px rgba(255,255,255,.5),0 0 0 0.5px rgba(0,0,0,.11),0 6px 18px rgba(0,0,0,.09);--tintEdge:inset 0 1px 0.5px rgba(255,255,255,.45),0 0 0 0.5px rgba(0,50,120,.35),0 4px 12px rgba(0,102,214,.28);--bordered:rgba(0,0,0,.065);--sheetBg:rgba(250,250,252,.8);--sheetEdge:inset 0 1px 0.5px rgba(255,255,255,.95),0 0 0 0.5px rgba(0,0,0,.14),0 24px 60px rgba(0,0,0,.25);color-scheme:light}
+.dark{--win:#161618;--winClear:rgba(22,22,24,0);--card:#232326;--fill2:#2C2C30;--line:#333337;--line2:#48484C;--text:#F2F2F7;--text2:#A8A8AE;--accent:#0A84FF;--accentInk:#5AA9FF;--accentSoft:#15304F;--tint:#0A6CD6;--safeBg:#1B3A25;--safeFg:#8FE0A6;--revBg:#3E2E13;--revFg:#F6C070;--keepBg:#3A3A3D;--keepFg:#C9C9CE;--track:#3A3A3D;--used:#636366;--glassBg:rgba(60,60,66,.5);--glassBlur:blur(18px) saturate(170%);--glassEdge:inset 0 1px 0.5px rgba(255,255,255,.2),inset 0 -0.5px 0.5px rgba(255,255,255,.06),0 0 0 0.5px rgba(0,0,0,.6),0 8px 22px rgba(0,0,0,.45);--tintEdge:inset 0 1px 0.5px rgba(255,255,255,.3),0 0 0 0.5px rgba(0,0,0,.5),0 4px 14px rgba(10,108,214,.4);--bordered:rgba(255,255,255,.12);--sheetBg:rgba(38,38,42,.8);--sheetEdge:inset 0 1px 0.5px rgba(255,255,255,.16),0 0 0 0.5px rgba(0,0,0,.6),0 24px 60px rgba(0,0,0,.5);color-scheme:dark}
+.light.rt{--glassBg:#F7F7F9;--glassBlur:none;--glassEdge:0 0 0 1px #C7C7CC,0 4px 12px rgba(0,0,0,.08);--sheetBg:#F7F7F9;--winClear:#F5F5F7}
+.dark.rt{--glassBg:#2C2C30;--glassBlur:none;--glassEdge:0 0 0 1px #48484C,0 6px 16px rgba(0,0,0,.4);--sheetBg:#2C2C30;--winClear:#161618}
+.light.hc{--line:#8E8E93;--line2:#6C6C70;--text2:#3A3A3C;--used:#6C6C70;--tint:#0050B3;--accentInk:#0050B3;--glassEdge:0 0 0 1.5px #1D1D1F,0 4px 12px rgba(0,0,0,.1)}
+.dark.hc{--line:#8E8E93;--line2:#AEAEB2;--text2:#D1D1D6;--used:#AEAEB2;--glassEdge:0 0 0 1.5px #F2F2F7,0 6px 16px rgba(0,0,0,.4)}
+a{color:var(--accentInk)}a:hover{color:var(--accent)}
+@container (max-height: 580px){.wc-icon{width:60px!important;height:60px!important}.wc-cap{display:none!important}.wc-stack{gap:14px!important}}
+@container (max-width: 800px){.rg-col{display:none!important}.rg-line{display:flex!important}}
+</style>
+</helmet>
+<div class="light" style="position: relative; container-type: size; width: 100%; height: 640px; box-sizing: border-box; background: var(--win); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, 'Helvetica Neue', sans-serif; font-size: 13px; -webkit-font-smoothing: antialiased; border-radius: 20px; overflow: hidden; border: 1px solid var(--line2)">
+<header style="position: absolute; top: 0; left: 0; right: 0; z-index: 2; height: 58px; display: flex; align-items: center; gap: 14px; padding: 0 12px 0 20px; background: linear-gradient(to bottom, var(--win) 40%, var(--winClear))">
+<div aria-hidden="true" style="display: flex; gap: 8px">
+<span style="width: 12px; height: 12px; border-radius: 50%; background: #FF5F57"></span>
+<span style="width: 12px; height: 12px; border-radius: 50%; background: #FEBC2E"></span>
+<span style="width: 12px; height: 12px; border-radius: 50%; background: #28C840"></span>
+</div>
+
+<span style="flex: 1"></span>
+
+</header>
+<div style="position: absolute; inset: 0; overflow: auto; box-sizing: border-box; padding: 40px 32px; display: flex; flex-direction: column; gap: 10px; justify-content: center; align-items: center">
+<div class="wc-stack" style="width: 100%; max-width: 480px; display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center">
+<svg class="wc-icon" width="84" height="84" viewBox="0 0 200 200" aria-hidden="true" style="filter: drop-shadow(0 8px 18px rgba(0,60,140,.22))"><defs><linearGradient id="wa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6CB8FF"></stop><stop offset="1" stop-color="#1D6FE0"></stop></linearGradient></defs><rect x="8" y="8" width="184" height="184" rx="46" fill="url(#wa)"></rect><circle cx="100" cy="100" r="52" fill="rgba(255,255,255,.22)" stroke="rgba(255,255,255,.95)" stroke-width="15"></circle><path d="M66 92a36 36 0 0 1 30-28" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity=".85"></path><rect x="9" y="9" width="182" height="182" rx="45" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"></rect></svg>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h1 style="margin: 0; font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">Let Clearly see your whole disk</h1>
+<p style="margin: 0; font-size: 13px; line-height: 1.55; color: var(--text2)">Clearly needs Full Disk Access to find caches, app leftovers and backups in protected folders. It only reads file names and sizes, and never deletes anything without asking.</p>
+</div>
+<figure aria-label="Where to find the setting" style="margin: 0; width: 100%; max-width: 380px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 0.5px var(--line); text-align: left; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 6px; padding: 10px 14px; font-size: 11px; color: var(--text2)">
+<span>System Settings</span><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg><span>Privacy &amp; Security</span><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg><span style="color: var(--text); font-weight: 600">Full Disk Access</span>
+</div>
+<div style="margin: 0 8px 8px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--fill2)">
+<svg width="22" height="22" viewBox="0 0 200 200" aria-hidden="true" style="flex: none"><rect x="8" y="8" width="184" height="184" rx="46" fill="url(#wa)"></rect><circle cx="100" cy="100" r="52" fill="none" stroke="#FFFFFF" stroke-width="22"></circle></svg>
+<span style="flex: 1">Clearly</span>
+<span aria-hidden="true" style="position: relative; flex: none; width: 40px; height: 24px; border-radius: 12px; background: var(--accent)"><span style="position: absolute; top: 2px; right: 2px; width: 26px; height: 20px; border-radius: 10px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.25)"></span></span>
+</div>
+<figcaption class="wc-cap" style="padding: 0 14px 12px; font-size: 11px; line-height: 1.45; color: var(--text2)">Turn on the switch next to Clearly, then come back here.</figcaption>
+</figure>
+<p style="margin: 0; display: flex; align-items: flex-start; gap: 6px; max-width: 420px; font-size: 12px; line-height: 1.5; color: var(--text2); text-align: left"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M12 3.5a8.5 8.5 0 1 0 .01 0z M3.5 12h17 M12 3.5c2.4 2.3 3.5 5.2 3.5 8.5s-1.1 6.2-3.5 8.5c-2.4-2.3-3.5-5.2-3.5-8.5s1.1-6.2 3.5-8.5z"></path></svg><span>Clearly only connects to the internet to check for updates. You can turn that off in Settings.</span></p>
+<div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center">
+<button type="button" style="flex: none; height: 36px; padding: 0 20px; border-radius: 18px; border: 0; background: var(--bordered); color: var(--text); font-size: 13px; font-weight: 500">Continue without</button>
+<button type="button" style="flex: none; height: 36px; padding: 0 22px; border-radius: 18px; border: 0; background: var(--tint); box-shadow: var(--tintEdge); color: #FFFFFF; font-size: 13px; font-weight: 600">Open System Settings</button>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":900,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

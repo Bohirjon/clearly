@@ -1,0 +1,569 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ free" : {
+
+    },
+    "%@ moved to Trash" : {
+
+    },
+    "%@ of %@ used" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ of %2$@ used"
+          }
+        }
+      }
+    },
+    "%@ total" : {
+
+    },
+    "%@ used" : {
+
+    },
+    "%@ used · %@ free" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ used · %2$@ free"
+          }
+        }
+      }
+    },
+    "%@ was removed. Scan again to find what %@ left behind." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ was removed. Scan again to find what %2$@ left behind."
+          }
+        }
+      }
+    },
+    "%@ were removed. Scan again to find what they left behind." : {
+
+    },
+    "%@. Hide details" : {
+
+    },
+    "%@. Show details" : {
+
+    },
+    "%lld cleaned" : {
+
+    },
+    "%lld couldn’t be cleaned" : {
+
+    },
+    "%lld items" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld items (about %@) go to Trash — empty them from Trash to get that space back." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld item (about %2$@) goes to Trash — empty it from Trash to get that space back."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld items (about %2$@) go to Trash — empty them from Trash to get that space back."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld items went to the Trash. Empty them from Trash to get that space back." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item went to the Trash. Empty it from Trash to get that space back."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items went to the Trash. Empty them from Trash to get that space back."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld of %lld items cleaned. %@ now has %@ free." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %#@items@ cleaned. %3$@ now has %4$@ free."
+          },
+          "substitutions" : {
+            "items" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%2$lld item"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%2$lld items"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld skipped" : {
+
+    },
+    "**If you delete it:** %@" : {
+
+    },
+    "**Why you can’t select it:** %@." : {
+
+    },
+    "About %@ found" : {
+
+    },
+    "About %@ freed in %lld cleanups" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About %1$@ freed in %#@cleanups@"
+          },
+          "substitutions" : {
+            "cleanups" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%2$lld cleanup"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%2$lld cleanups"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "About %@ is in the Trash" : {
+
+    },
+    "At least %@ found" : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Check for Updates…" : {
+
+    },
+    "Check for updates automatically" : {
+
+    },
+    "Checked developer tools, caches, apps, leftovers and downloads just now. Caches grow back over time, so a scan every few weeks is plenty." : {
+
+    },
+    "Checking %@…" : {
+
+    },
+    "Clean" : {
+
+    },
+    "Cleaning %lld of %lld…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Cleaning %1$lld of %2$lld…"
+          }
+        }
+      }
+    },
+    "Cleaning opens when the scan finishes" : {
+
+    },
+    "Cleaning progress" : {
+
+    },
+    "Cleaning…" : {
+
+    },
+    "Cleanup finished" : {
+
+    },
+    "Clearly" : {
+
+    },
+    "Clearly %@" : {
+
+    },
+    "Clearly looks through developer tools, caches, apps you don’t use, leftovers and downloads. Nothing is deleted until you’ve reviewed it." : {
+
+    },
+    "Clearly needs Full Disk Access to find caches, app leftovers and backups in protected folders. It only reads file names and sizes, and never deletes anything without asking." : {
+
+    },
+    "Clearly only connects to the internet to check for updates. You can turn that off in Settings." : {
+
+    },
+    "Collapsed" : {
+
+    },
+    "Continue without" : {
+
+    },
+    "Copy Diagnostics" : {
+
+    },
+    "Couldn’t clean" : {
+
+    },
+    "Couldn’t clean (%lld)" : {
+
+    },
+    "Couldn’t clean — %@" : {
+
+    },
+    "Couldn’t clean: %@" : {
+
+    },
+    "Couldn’t empty from Trash" : {
+
+    },
+    "Couldn’t finish the scan. Try again." : {
+
+    },
+    "Delete" : {
+
+    },
+    "Delete %lld items (%@)." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Delete %1$lld item (%2$@)."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Delete %1$lld items (%2$@)."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Delete these %lld items permanently?" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Delete this item permanently?"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Delete these %lld items permanently?"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Deleted" : {
+
+    },
+    "Deleting…" : {
+
+    },
+    "Didn’t finish" : {
+
+    },
+    "Done" : {
+
+    },
+    "Emptied from Trash" : {
+
+    },
+    "Empty from Trash" : {
+
+    },
+    "Empty these from Trash" : {
+
+    },
+    "Expanded" : {
+
+    },
+    "Found so far: %@" : {
+
+    },
+    "Free" : {
+
+    },
+    "Freed about %@" : {
+
+    },
+    "Freed so far: about %@" : {
+
+    },
+    "General" : {
+
+    },
+    "Grant Full Disk Access…" : {
+
+    },
+    "History" : {
+
+    },
+    "Item" : {
+
+    },
+    "Items are cleaned one at a time. You can close this window; cleaning carries on." : {
+
+    },
+    "Items being cleaned" : {
+
+    },
+    "Items to clean" : {
+
+    },
+    "KEEP" : {
+
+    },
+    "Last cleanup: %@ · freed %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Last cleanup: %1$@ · freed %2$@"
+          }
+        }
+      }
+    },
+    "Let Clearly see your whole disk" : {
+
+    },
+    "Move to Trash" : {
+
+    },
+    "Move to Trash (cache deleted)" : {
+
+    },
+    "Moved to Trash" : {
+
+    },
+    "No cleanups yet" : {
+
+    },
+    "Nothing worth cleaning right now." : {
+
+    },
+    "OK" : {
+
+    },
+    "Open Docker" : {
+
+    },
+    "Open System Settings" : {
+
+    },
+    "Other files" : {
+
+    },
+    "REVIEW" : {
+
+    },
+    "Ready to scan" : {
+
+    },
+    "Result" : {
+
+    },
+    "Reveal %@ in Finder" : {
+
+    },
+    "Reveal in Finder" : {
+
+    },
+    "Review & clean" : {
+
+    },
+    "Review & clean…" : {
+
+    },
+    "Right before deleting, Clearly checks again that nothing is in use. Anything that is gets skipped." : {
+
+    },
+    "SAFE" : {
+
+    },
+    "Scan" : {
+
+    },
+    "Scan again" : {
+
+    },
+    "Scan progress" : {
+
+    },
+    "Scan stopped. Some folders weren’t checked." : {
+
+    },
+    "Scanned %@" : {
+
+    },
+    "Scanned just now" : {
+
+    },
+    "Scanning…" : {
+
+    },
+    "See all cleanups" : {
+
+    },
+    "See history" : {
+
+    },
+    "Select %@" : {
+
+    },
+    "Selected to clean" : {
+
+    },
+    "Selected: %@" : {
+
+    },
+    "Selected: nothing yet" : {
+
+    },
+    "Size" : {
+
+    },
+    "Skipped" : {
+
+    },
+    "Skipped (%lld)" : {
+
+    },
+    "Skipped — %@" : {
+
+    },
+    "Skipped: %@" : {
+
+    },
+    "Some folders are hidden from Clearly. Grant Full Disk Access to see everything." : {
+
+    },
+    "Starting…" : {
+
+    },
+    "System Data is space macOS uses for itself. Clearly can’t remove these yet, but here’s what’s in it." : {
+
+    },
+    "System Settings › Privacy & Security › **Full Disk Access**" : {
+
+    },
+    "This is the only time Clearly connects to the internet. Turn it off to keep Clearly fully offline." : {
+
+    },
+    "Turn on the switch next to Clearly, then come back here." : {
+
+    },
+    "Updates are off in this build." : {
+
+    },
+    "Waiting" : {
+
+    },
+    "Waiting · to Trash" : {
+
+    },
+    "You can’t undo this." : {
+
+    },
+    "Your Mac looks tidy." : {
+
+    },
+    "about %@" : {
+
+    },
+    "all cleaned" : {
+
+    },
+    "at least %@" : {
+
+    },
+    "info only" : {
+
+    },
+    "waiting" : {
+
+    }
+  },
+  "version" : "1.0"
+}

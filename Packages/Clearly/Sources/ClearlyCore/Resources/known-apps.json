@@ -1,0 +1,27 @@
+{
+  "folders": {
+    "discord": "com.hnc.Discord",
+    "Zed": "dev.zed.Zed",
+    "Postman": "com.postmanlabs.mac",
+    "BeeperTexts": "com.automattic.beeper.desktop",
+    "ZAP": "org.zaproxy.zap",
+    "Orion": "com.kagi.kagimacOS",
+    "TorBrowser-Data": "org.torproject.torbrowser",
+    "uTorrent Web": "com.bittorrent.uTorrentWeb",
+    "Antigravity": "com.google.antigravity",
+    "Comet": "ai.perplexity.comet"
+  },
+  "vendors": {
+    "BraveSoftware": ["com.brave.Browser"],
+    "Google": ["com.google."],
+    "JetBrains": ["com.jetbrains."],
+    "UBF8T346G9.Office": ["com.microsoft."]
+  },
+  "appleSkipPrefixes": ["is.workflow."],
+  "appleCacheNames": ["AMSDataMigratorTool", "Animoji", "askpermissiond", "Cleanup At Startup",
+    "CloudKit", "FamilyCircle", "familycircled", "GameKit", "GameStoreKit", "GeoServices",
+    "JetPackResourceBundles", "Metadata", "PassKit", "ssu", "TemporaryItems"],
+  "keepPrefixes": ["com.android.", "jetbrains.", "com.electron.",
+    "org.cups.", "org.swift.", "org.sparkle-project.", "com.xamarin.", "group.com.facebook.",
+    "io.branch.", "org.graalvm."]
+}
