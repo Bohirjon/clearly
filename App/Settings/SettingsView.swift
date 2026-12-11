@@ -6,6 +6,7 @@ struct SettingsView: View {
   // Sparkle isn't observable; mirror and write back
   @State private var checksAutomatically: Bool
   @AppStorage(ScanModel.bigFileThresholdKey) private var bigFileMB = ScanModel.bigFileDefaultMB
+  @FocusState private var editingBigFileMB: Bool
 
   init(updater: SPUUpdater) {
     self.updater = updater
@@ -38,6 +39,7 @@ struct SettingsView: View {
               TextField(
                 "List files larger than", value: $bigFileMB, format: .number.grouping(.never)
               )
+              .focused($editingBigFileMB)
               .labelsHidden()
               .multilineTextAlignment(.trailing)
               .frame(width: 80)
@@ -53,10 +55,9 @@ struct SettingsView: View {
       .tabItem { Label("General", systemImage: "gearshape") }
     }
     .frame(width: 480)
-    .onChange(of: bigFileMB) {
-      let clamped = ScanModel.clampedBigFileMB($1)
-      if clamped != $1 { bigFileMB = clamped }
-    }
+    // Clamp when editing ends, not per keystroke
+    .onChange(of: editingBigFileMB) { if !$1 { bigFileMB = ScanModel.clampedBigFileMB(bigFileMB) } }
+    .onSubmit { bigFileMB = ScanModel.clampedBigFileMB(bigFileMB) }
     .onChange(of: checksAutomatically) { updater.automaticallyChecksForUpdates = $1 }
   }
 }
