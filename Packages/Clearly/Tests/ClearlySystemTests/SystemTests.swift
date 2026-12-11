@@ -165,7 +165,17 @@ import Testing
 
   @Test func fullDiskAccessFalseWithoutTCC() throws {
     let home = try TempHome()
-    withExtendedLifetime(home) { #expect(!FullDiskAccess.isGranted(home: home.url)) }
+    withExtendedLifetime(home) {
+      #expect(!FullDiskAccess.isGranted(home: home.url, root: home.url.appending(path: "root")))
+    }
+  }
+
+  @Test func fullDiskAccessSeesSystemTCCWithoutUserTCC() throws {
+    let home = try TempHome()
+    _ = try home.file("root/Library/Application Support/com.apple.TCC/TCC.db", bytes: 1)
+    withExtendedLifetime(home) {
+      #expect(FullDiskAccess.isGranted(home: home.url, root: home.url.appending(path: "root")))
+    }
   }
 
   @Test func processListSeesSelf() {
