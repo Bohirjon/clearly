@@ -36,6 +36,14 @@ xcodegen generate
 open Clearly.xcodeproj
 ```
 
+Debug builds are signed ad hoc, so macOS forgets Full Disk Access after every rebuild. To keep it, create `Config/Local.xcconfig` (git-ignored) with your own certificate:
+
+```
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = Apple Development: you@example.com
+DEVELOPMENT_TEAM = YOURTEAMID
+```
+
 ## Test and scan
 
 ```sh
