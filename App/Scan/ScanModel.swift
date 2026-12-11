@@ -15,6 +15,12 @@ import os
 
   private var task: Task<Void, Never>?
 
+  static let bigFileThresholdKey = "bigFileThresholdMB"
+  static let bigFileDefaultMB = 600
+
+  // Shared by Settings and the scan
+  static func clampedBigFileMB(_ mb: Int) -> Int { min(max(mb, 100), 100_000) }
+
   // Returns the running scan; awaiting it waits for the end
   @discardableResult func start() -> Task<Void, Never> {
     if isScanning, let task { return task }
@@ -41,7 +47,10 @@ import os
   // Scanner work runs off the main actor; only events land here
   private func consume() async {
     do {
-      let scanner = try ClearlyCore.Scanner.live(home: URL.homeDirectory)
+      let stored = UserDefaults.standard.object(forKey: Self.bigFileThresholdKey) as? Int
+      let mb = Self.clampedBigFileMB(stored ?? Self.bigFileDefaultMB)
+      let scanner = try ClearlyCore.Scanner.live(
+        home: URL.homeDirectory, bigFileMinBytes: Int64(mb) * 1_048_576)
       for await event in scanner.scan() {
         switch event {
         case .finding(let finding):

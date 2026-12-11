@@ -30,7 +30,10 @@ private func problems(_ data: Data) -> [RuleProblem] { problems([("t.json", data
   @Test func bundledRulesHaveNoErrors() throws {
     let files = RuleCatalog.bundledFiles()
     #expect(RuleCatalog.issues(in: files).filter { !$0.isWarning }.isEmpty)
-    #expect(Set(files.map(\.name)) == ["developer.json", "caches.json", "downloads.json"])
+    #expect(
+      Set(files.map(\.name)) == [
+        "developer.json", "caches.json", "downloads.json", "toolchains.json", "apps.json",
+      ])
     #expect(try RuleCatalog.bundled().rules.count >= 16)
   }
 
@@ -156,5 +159,27 @@ private func problems(_ data: Data) -> [RuleProblem] { problems([("t.json", data
       let hits = rule.paths.flatMap { expander.expand($0) }.map(\.lastPathComponent)
       #expect(Set(hits) == ["caches", "index"])
     }
+  }
+
+  @Test func everyNewRuleHasReferences() throws {
+    let files = RuleCatalog.bundledFiles()
+    #expect(RuleCatalog.issues(in: files).filter { !$0.isWarning }.isEmpty)
+    for name in ["toolchains.json", "apps.json"] {
+      guard let f = files.first(where: { $0.name == name }) else {
+        #expect(name == "apps.json", "missing \(name)")
+        continue
+      }
+      let rules = try RuleCatalog(files: [f]).rules
+      #expect(!rules.isEmpty)
+      for r in rules { #expect(!r.references.isEmpty, "\(r.id) has no references") }
+    }
+  }
+
+  @Test func dotCacheCatchAllIsBundled() throws {
+    let r = try #require(RuleCatalog.bundled().rules.first { $0.id == "caches.dot-cache" })
+    #expect(r.paths == ["~/.cache/*"] && r.catchAll && r.granularity == .each)
+    #expect(
+      r.minSizeMB == 50 && r.safety == .review && r.regrowth == .redownloads
+        && !r.references.isEmpty)
   }
 }

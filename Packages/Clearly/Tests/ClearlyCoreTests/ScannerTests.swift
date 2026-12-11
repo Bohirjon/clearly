@@ -130,6 +130,33 @@ struct ScannerTests {
     }
   }
 
+  @Test func dotCacheLeavesHuggingFaceToken() async throws {
+    let home = try TempHome()
+    try home.file(".cache/huggingface/token", bytes: 100)
+    try home.file(".cache/huggingface/hub/x", bytes: 1000)
+    let scanner = ClearlyCore.Scanner(
+      catalog: try .bundled(), detectors: [], context: context(home))
+    let found = findings(await events(scanner))
+    withExtendedLifetime(home) {
+      // The hub has its own rule; the token and the catch-all stay out
+      #expect(!found.flatMap(\.paths).contains { $0.url.lastPathComponent == "token" })
+      #expect(names(found, "caches.dot-cache").isEmpty)
+    }
+  }
+
+  @Test func dotCacheCatchAllYieldsToUv() async throws {
+    let home = try TempHome()
+    try home.file(".cache/uv/a", bytes: 1000)
+    try home.file(".cache/tool/a", bytes: 1000)
+    let uv = rule("python.uv", ["~/.cache/uv"])
+    let dot = rule("caches.dot-cache", ["~/.cache/*"], each: true, catchAll: true)
+    let found = findings(await events(try scanner(home, [dot, uv])))
+    withExtendedLifetime(home) {
+      #expect(names(found, "python.uv") == ["uv"])
+      #expect(names(found, "caches.dot-cache") == ["tool"])
+    }
+  }
+
   @Test func catchAllSkipsWhatSpecificRulesCover() async throws {
     let home = try TempHome()
     try home.file("Library/Caches/Google/Other/f", bytes: 1000)

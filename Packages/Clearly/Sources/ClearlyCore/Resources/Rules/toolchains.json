@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "cargo.registry",
+      "title": "Cargo downloaded crates",
+      "category": "developer",
+      "group": "Rust",
+      "paths": [
+        "~/.cargo/registry/cache",
+        "~/.cargo/registry/src"
+      ],
+      "safety": "safe",
+      "regrowth": "redownloads",
+      "action": "delete",
+      "explanation": "Rust libraries (crates) that Cargo downloaded, plus the unpacked copies it builds from.",
+      "ifDeleted": "Cargo downloads and unpacks them again on the next build.",
+      "references": [
+        "https://doc.rust-lang.org/cargo/guide/cargo-home.html"
+      ]
+    },
+    {
+      "id": "cargo.git-sources",
+      "title": "Cargo repository dependencies",
+      "category": "developer",
+      "group": "Rust",
+      "paths": [
+        "~/.cargo/git/db",
+        "~/.cargo/git/checkouts"
+      ],
+      "safety": "safe",
+      "regrowth": "redownloads",
+      "action": "delete",
+      "explanation": "Copies of online code repositories that your Rust projects depend on.",
+      "ifDeleted": "Cargo downloads them again on the next build.",
+      "references": [
+        "https://doc.rust-lang.org/cargo/guide/cargo-home.html"
+      ]
+    },
+    {
+      "id": "go.build-cache",
+      "title": "Go build cache",
+      "category": "developer",
+      "group": "Go",
+      "paths": [
+        "~/Library/Caches/go-build"
+      ],
+      "safety": "safe",
+      "regrowth": "regenerates",
+      "action": "delete",
+      "explanation": "Build results Go keeps so repeat builds are faster. Downloaded Go modules are not included.",
+      "ifDeleted": "Go rebuilds what it needs, so the next build is slower. You can also clear it with go clean -cache.",
+      "references": [
+        "https://raw.githubusercontent.com/golang/go/master/src/cmd/go/internal/cache/default.go",
+        "https://pkg.go.dev/cmd/go"
+      ]
+    },
+    {
+      "id": "maven.repository",
+      "title": "Maven local repository",
+      "category": "developer",
+      "group": "Maven",
+      "paths": [
+        "~/.m2/repository"
+      ],
+      "safety": "review",
+      "regrowth": "redownloads",
+      "action": "delete",
+      "explanation": "Libraries Maven downloaded, and anything you built with mvn install. Your own installed builds are lost if they are not stored anywhere else.",
+      "ifDeleted": "Maven downloads libraries again on the next build, but projects you installed with mvn install must be built again.",
+      "references": [
+        "https://maven.apache.org/settings.html",
+        "https://maven.apache.org/guides/introduction/introduction-to-repositories.html"
+      ]
+    },
+    {
+      "id": "python.uv",
+      "title": "uv cache",
+      "category": "developer",
+      "group": "Python",
+      "paths": [
+        "~/.cache/uv"
+      ],
+      "safety": "safe",
+      "regrowth": "redownloads",
+      "action": "delete",
+      "explanation": "Python packages that uv downloaded and built, kept so installs are faster.",
+      "ifDeleted": "uv downloads them again the next time a project needs them.",
+      "inUse": {
+        "processes": [
+          "uv",
+          "uvx"
+        ]
+      },
+      "references": [
+        "https://docs.astral.sh/uv/concepts/cache/"
+      ]
+    },
+    {
+      "id": "python.poetry",
+      "title": "Poetry cache",
+      "category": "developer",
+      "group": "Python",
+      "paths": [
+        "~/Library/Caches/pypoetry/cache",
+        "~/Library/Caches/pypoetry/artifacts"
+      ],
+      "safety": "safe",
+      "regrowth": "redownloads",
+      "action": "delete",
+      "explanation": "Package files that Poetry downloaded, kept so installs are faster. Your project environments are not included.",
+      "ifDeleted": "Poetry downloads them again the next time you install.",
+      "references": [
+        "https://python-poetry.org/docs/configuration/",
+        "https://raw.githubusercontent.com/python-poetry/poetry/main/src/poetry/config/config.py"
+      ]
+    },
+    {
+      "id": "bun.cache",
+      "title": "Bun install cache",
+      "category": "developer",
+      "group": "Bun",
+      "paths": [
+        "~/.bun/install/cache"
+      ],
+      "safety": "safe",
+      "regrowth": "redownloads",
+      "action": "delete",
+      "explanation": "Packages Bun downloaded, kept so installs are faster.",
+      "ifDeleted": "Bun downloads them again the next time you install.",
+      "references": [
+        "https://bun.sh/docs/install/cache"
+      ]
+    },
+    {
+      "id": "deno.cache",
+      "title": "Deno cache",
+      "category": "developer",
+      "group": "Deno",
+      "paths": [
+        "~/Library/Caches/deno"
+      ],
+      "safety": "safe",
+      "regrowth": "redownloads",
+      "action": "delete",
+      "explanation": "Modules and compiled code that Deno keeps so scripts start faster.",
+      "ifDeleted": "Deno downloads and compiles them again the next time a script needs them.",
+      "references": [
+        "https://docs.deno.com/runtime/reference/cli/info/",
+        "https://docs.deno.com/runtime/reference/cli/clean/"
+      ]
+    },
+    {
+      "id": "cocoapods.cache",
+      "title": "CocoaPods cache",
+      "category": "developer",
+      "group": "CocoaPods",
+      "paths": [
+        "~/Library/Caches/CocoaPods"
+      ],
+      "safety": "safe",
+      "regrowth": "redownloads",
+      "action": "delete",
+      "explanation": "Libraries CocoaPods downloaded, kept so pod install is faster.",
+      "ifDeleted": "CocoaPods downloads them again the next time you run pod install.",
+      "references": [
+        "https://raw.githubusercontent.com/CocoaPods/CocoaPods/master/lib/cocoapods/config.rb",
+        "https://guides.cocoapods.org/terminal/commands.html"
+      ]
+    },
+    {
+      "id": "swiftpm.cache",
+      "title": "Swift Package Manager cache",
+      "category": "developer",
+      "group": "Swift",
+      "paths": [
+        "~/Library/Caches/org.swift.swiftpm"
+      ],
+      "safety": "safe",
+      "regrowth": "redownloads",
+      "action": "delete",
+      "explanation": "Swift packages that Xcode and the Swift package tool downloaded, kept so resolving packages is faster.",
+      "ifDeleted": "They download again the next time a project needs them.",
+      "references": [
+        "https://raw.githubusercontent.com/swiftlang/swift-package-manager/main/Sources/Basics/FileSystem/FileSystem+Extensions.swift"
+      ]
+    },
+    {
+      "id": "carthage.cache",
+      "title": "Carthage cache",
+      "category": "developer",
+      "group": "Carthage",
+      "paths": [
+        "~/Library/Caches/org.carthage.CarthageKit"
+      ],
+      "safety": "safe",
+      "regrowth": "redownloads",
+      "action": "delete",
+      "explanation": "Copies of libraries and prebuilt files that Carthage keeps for your projects.",
+      "ifDeleted": "Carthage downloads them again the next time you run carthage update or checkout.",
+      "references": [
+        "https://github.com/Carthage/Carthage/blob/master/Documentation/Artifacts.md"
+      ]
+    },
+    {
+      "id": "composer.cache",
+      "title": "Composer cache",
+      "category": "developer",
+      "group": "PHP",
+      "paths": [
+        "~/Library/Caches/composer"
+      ],
+      "safety": "safe",
+      "regrowth": "redownloads",
+      "action": "delete",
+      "explanation": "PHP packages that Composer downloaded, kept so installs are faster.",
+      "ifDeleted": "Composer downloads them again the next time you install.",
+      "references": [
+        "https://getcomposer.org/doc/06-config.md"
+      ]
+    },
+    {
+      "id": "huggingface.hub",
+      "title": "Hugging Face models",
+      "category": "developer",
+      "group": "Machine learning",
+      "paths": [
+        "~/.cache/huggingface/hub"
+      ],
+      "safety": "review",
+      "regrowth": "redownloads",
+      "action": "delete",
+      "explanation": "AI models and datasets downloaded from Hugging Face. They can be very large.",
+      "ifDeleted": "They download again when a tool needs them, but big models can take a long time to download.",
+      "references": [
+        "https://huggingface.co/docs/huggingface_hub/guides/manage-cache"
+      ]
+    }
+  ]
+}

@@ -23,6 +23,7 @@ func scan(json: Bool) async throws {
         "safety": f.safety.rawValue, "regrowth": f.regrowth.rawValue,
         "action": f.action.rawValue, "bytes": f.bytes,
         "paths": f.paths.map(\.url.path), "keepReason": f.keepReason ?? NSNull(),
+        "detail": f.detail ?? NSNull(),
       ]
     }
     let data = try JSONSerialization.data(
@@ -39,7 +40,8 @@ func scan(json: Bool) async throws {
         print("  \(f.title) — \(f.explanation)")
       } else {
         print(
-          "  \(f.safety.rawValue.uppercased()) \(size(f.bytes)) \(f.title) — \(f.regrowth.label)")
+          "  \(f.safety.rawValue.uppercased()) \(size(f.bytes)) \(f.title)\(f.detail.map { " (\($0))" } ?? "") — \(f.regrowth.label)"
+        )
       }
     }
   }

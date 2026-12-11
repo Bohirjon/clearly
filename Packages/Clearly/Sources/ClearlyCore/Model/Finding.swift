@@ -32,6 +32,8 @@ public struct Finding: Identifiable, Sendable {
   public let deleteContentsOnly: Bool
   public let source: FindingSource
   public let isInfoOnly: Bool
+  public let detail: String?
+  public let sortDate: Date?
 
   public var bytes: Int64 { paths.reduce(commandBytes) { $0 + $1.bytes } }
   public var partiallyMeasured: Bool { paths.contains { $0.partial } }
@@ -41,7 +43,8 @@ public struct Finding: Identifiable, Sendable {
     regrowth: Regrowth, action: ActionKind, commands: [CleanCommand] = [], explanation: String,
     ifDeleted: String, paths: [MeasuredPath], commandBytes: Int64 = 0, keepReason: String? = nil,
     inUse: InUseSpec = InUseSpec(), deleteContentsOnly: Bool = false,
-    source: FindingSource = .detector, isInfoOnly: Bool = false
+    source: FindingSource = .detector, isInfoOnly: Bool = false,
+    detail: String? = nil, sortDate: Date? = nil
   ) {
     self.id = id
     self.title = title
@@ -60,5 +63,19 @@ public struct Finding: Identifiable, Sendable {
     self.deleteContentsOnly = deleteContentsOnly
     self.source = source
     self.isInfoOnly = isInfoOnly
+    self.detail = detail
+    self.sortDate = sortDate
+  }
+}
+
+extension Array where Element == Finding {
+  // Selectable rows: oldest first, then largest
+  public func displayOrder() -> [Finding] {
+    filter { !$0.isInfoOnly }.sorted {
+      let (a, b) = ($0.sortDate ?? .distantFuture, $1.sortDate ?? .distantFuture)
+      if a != b { return a < b }
+      if $0.bytes != $1.bytes { return $0.bytes > $1.bytes }
+      return $0.id < $1.id
+    }
   }
 }

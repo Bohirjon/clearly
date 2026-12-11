@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "kinds": [
+    {
+      "id": "node",
+      "title": "Node.js",
+      "markers": ["package.json"],
+      "folders": ["node_modules"],
+      "ifDeleted": "Run `npm install` (or your package manager) in the project to get it back."
+    },
+    {
+      "id": "rust",
+      "title": "Rust",
+      "markers": ["Cargo.toml"],
+      "folders": ["target"],
+      "ifDeleted": "Cargo rebuilds it on the next `cargo build`."
+    },
+    {
+      "id": "python",
+      "title": "Python",
+      "markers": ["pyproject.toml", "requirements.txt"],
+      "folders": [".venv"],
+      "ifDeleted": "Recreate it with your project's install step (pip, uv or Poetry)."
+    },
+    {
+      "id": "flutter",
+      "title": "Flutter",
+      "markers": ["pubspec.yaml"],
+      "folders": ["build"],
+      "ifDeleted": "Flutter rebuilds it on the next build or run."
+    },
+    {
+      "id": "gradle",
+      "title": "Gradle",
+      "markers": ["build.gradle", "build.gradle.kts"],
+      "folders": ["build"],
+      "ifDeleted": "Gradle rebuilds it on the next build."
+    },
+    {
+      "id": "dotnet",
+      "title": ".NET",
+      "markers": ["*.csproj", "*.fsproj"],
+      "folders": ["bin", "obj"],
+      "ifDeleted": "`dotnet build` makes them again."
+    }
+  ]
+}

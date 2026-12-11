@@ -5,6 +5,11 @@ import Testing
 @testable import ClearlySystem
 
 @Suite struct SystemTests {
+  @Test func spotlightLastOpenedIsNilForUnindexedPath() {
+    let url = URL(fileURLWithPath: "/nonexistent/clearly-\(UUID().uuidString)")
+    #expect(SpotlightLastOpened().lastOpened(url) == nil)
+  }
+
   @Test func runnerReturnsOutput() async throws {
     let result = try await ProcessRunner().run("/bin/echo", ["a b"], timeout: .seconds(5))
     #expect(result == CommandResult(exitCode: 0, stdout: "a b\n", stderr: ""))
@@ -140,9 +145,37 @@ import Testing
     #expect(try DiskSpace.freeBytes(at: URL(fileURLWithPath: "/")) > 0)
   }
 
+  // Same URL twice must not return a cached value
+  @Test func freeBytesSeesNewFileOnSameURL() throws {
+    let home = try TempHome()
+    let before = try DiskSpace.freeBytes(at: home.url)
+    let file = home.url.appendingPathComponent("blob")
+    FileManager.default.createFile(atPath: file.path, contents: nil)
+    let handle = try FileHandle(forWritingTo: file)
+    var chunk = Data(count: 16 << 20)
+    for _ in 0..<16 {
+      chunk.withUnsafeMutableBytes { arc4random_buf($0.baseAddress, $0.count) }
+      try handle.write(contentsOf: chunk)
+    }
+    try handle.synchronize()
+    try handle.close()
+    let after = try DiskSpace.freeBytes(at: home.url)
+    #expect(before - after > 64 << 20)
+  }
+
   @Test func fullDiskAccessFalseWithoutTCC() throws {
     let home = try TempHome()
-    withExtendedLifetime(home) { #expect(!FullDiskAccess.isGranted(home: home.url)) }
+    withExtendedLifetime(home) {
+      #expect(!FullDiskAccess.isGranted(home: home.url, root: home.url.appending(path: "root")))
+    }
+  }
+
+  @Test func fullDiskAccessSeesSystemTCCWithoutUserTCC() throws {
+    let home = try TempHome()
+    _ = try home.file("root/Library/Application Support/com.apple.TCC/TCC.db", bytes: 1)
+    withExtendedLifetime(home) {
+      #expect(FullDiskAccess.isGranted(home: home.url, root: home.url.appending(path: "root")))
+    }
   }
 
   @Test func processListSeesSelf() {

@@ -17,9 +17,9 @@ struct CategoryCard: View {
   let compact: Bool
   var focus: FocusState<ResultsFocus?>.Binding
 
-  // Selectable or KEEP rows, largest first
+  // Selectable or KEEP rows, oldest then largest
   static func rows(_ findings: [Finding]) -> [Finding] {
-    findings.filter { !$0.isInfoOnly }.sorted { $0.bytes > $1.bytes }
+    findings.displayOrder()
   }
 
   private var rows: [Finding] { Self.rows(findings) }
@@ -131,6 +131,7 @@ struct CategoryCard: View {
     case .leftovers: "shippingbox"
     case .downloads: "arrow.down.to.line"
     case .system: "info.circle"
+    case .bigFiles: "doc.badge.arrow.up"
     }
   }
 }

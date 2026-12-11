@@ -17,7 +17,7 @@ public enum Regrowth: String, Codable, Sendable {
 public enum ActionKind: String, Codable, Sendable { case delete, trash, command }
 
 public enum Category: String, Codable, CaseIterable, Sendable {
-  case developer, caches, apps, leftovers, downloads, system
+  case developer, caches, apps, leftovers, downloads, system, bigFiles
 
   public var title: String {
     switch self {
@@ -27,6 +27,7 @@ public enum Category: String, Codable, CaseIterable, Sendable {
     case .leftovers: String(localized: "Leftovers from deleted apps")
     case .downloads: String(localized: "Downloads & installers")
     case .system: String(localized: "What's in \"System Data\"")
+    case .bigFiles: String(localized: "Big files")
     }
   }
 }

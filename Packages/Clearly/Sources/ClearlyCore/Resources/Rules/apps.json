@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "slack.cache",
+      "title": "Slack cache",
+      "category": "caches",
+      "group": "Slack",
+      "paths": [
+        "~/Library/Application Support/Slack/Cache",
+        "~/Library/Application Support/Slack/Code Cache",
+        "~/Library/Application Support/Slack/GPUCache",
+        "~/Library/Containers/com.tinyspeck.slackmacgap/Data/Library/Application Support/Slack/Cache",
+        "~/Library/Containers/com.tinyspeck.slackmacgap/Data/Library/Application Support/Slack/Code Cache",
+        "~/Library/Containers/com.tinyspeck.slackmacgap/Data/Library/Application Support/Slack/GPUCache"
+      ],
+      "safety": "safe",
+      "regrowth": "regenerates",
+      "action": "delete",
+      "explanation": "Temporary files Slack keeps so it opens and loads faster.",
+      "ifDeleted": "Slack may start a little slower while it saves them again. You stay signed in.",
+      "inUse": {
+        "apps": [
+          "com.tinyspeck.slackmacgap"
+        ]
+      },
+      "references": [
+        "https://slack.com/help/articles/360048367814-Update-the-Slack-desktop-app",
+        "https://macpaw.com/how-to/clear-slack-cache-mac"
+      ]
+    },
+    {
+      "id": "discord.cache",
+      "title": "Discord cache",
+      "category": "caches",
+      "group": "Discord",
+      "paths": [
+        "~/Library/Application Support/discord/Cache",
+        "~/Library/Application Support/discord/Code Cache",
+        "~/Library/Application Support/discord/GPUCache"
+      ],
+      "safety": "safe",
+      "regrowth": "regenerates",
+      "action": "delete",
+      "explanation": "Temporary files Discord keeps so it loads faster.",
+      "ifDeleted": "Discord may load a little slower at first while it saves them again. You stay signed in.",
+      "inUse": {
+        "apps": [
+          "com.hnc.Discord"
+        ]
+      },
+      "references": [
+        "https://support.discord.com/hc/en-us/articles/31623498041623-Discord-Troubleshooting-Guide",
+        "https://macpaw.com/how-to/clear-discord-cache-on-mac"
+      ]
+    },
+    {
+      "id": "adobe.media-cache",
+      "title": "Adobe media cache",
+      "category": "caches",
+      "group": "Adobe",
+      "paths": [
+        "~/Library/Application Support/Adobe/Common/Media Cache Files",
+        "~/Library/Application Support/Adobe/Common/Media Cache"
+      ],
+      "safety": "safe",
+      "regrowth": "regenerates",
+      "action": "delete",
+      "explanation": "Preview and speed-up files that Adobe video apps such as Premiere Pro make from your footage. Your footage is not touched.",
+      "ifDeleted": "The apps make these files again when you open a project, which can take a while.",
+      "inUse": {
+        "apps": [
+          "com.adobe.PremierePro.25",
+          "com.adobe.PremierePro.26",
+          "com.adobe.AfterEffects"
+        ]
+      },
+      "references": [
+        "https://helpx.adobe.com/ie/premiere/desktop/troubleshooting/media-issues/delete-media-cache-files-manually.html",
+        "https://helpx.adobe.com/premiere/desktop/troubleshooting/media-issues/clear-media-cache-using-preferences.html"
+      ]
+    },
+    {
+      "id": "apple-devices.iphone-updates",
+      "title": "iPhone update files",
+      "category": "caches",
+      "group": "iPhone & iPad updates",
+      "paths": [
+        "~/Library/iTunes/iPhone Software Updates"
+      ],
+      "safety": "review",
+      "regrowth": "gone",
+      "action": "delete",
+      "explanation": "Update files your Mac downloaded when it updated or restored an iPhone.",
+      "ifDeleted": "Finder downloads the current version when it needs one. An older version you kept on purpose can't be downloaded again.",
+      "references": [
+        "https://discussions.apple.com/thread/251541330"
+      ]
+    },
+    {
+      "id": "apple-devices.ipad-updates",
+      "title": "iPad update files",
+      "category": "caches",
+      "group": "iPhone & iPad updates",
+      "paths": [
+        "~/Library/iTunes/iPad Software Updates"
+      ],
+      "safety": "review",
+      "regrowth": "gone",
+      "action": "delete",
+      "explanation": "Update files your Mac downloaded when it updated or restored an iPad.",
+      "ifDeleted": "Finder downloads the current version when it needs one. An older version you kept on purpose can't be downloaded again.",
+      "references": [
+        "https://discussions.apple.com/thread/251541330"
+      ]
+    }
+  ]
+}

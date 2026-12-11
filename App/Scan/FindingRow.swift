@@ -53,6 +53,14 @@ struct FindingRow: View {
           .lineLimit(1)
           .truncationMode(.middle)
           .help(finding.title)
+        if let detail = finding.detail {
+          Text(detail)
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .truncationMode(.middle)
+            .help(detail)
+        }
         if compact {
           RegrowthLabel(regrowth: finding.regrowth).font(.subheadline)
         }
