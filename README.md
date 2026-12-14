@@ -26,6 +26,14 @@ Clearly is the Mac storage cleaner that tells you why. Every item it finds says 
 
 Scan results, paths and history never leave your Mac. The only network use is a daily update check (Sparkle), which you can turn off in Settings.
 
+## Install
+
+1. Download `Clearly-<version>.zip` from the [latest release](https://github.com/Bohirjon/clearly/releases/latest), unzip it and move Clearly to Applications.
+2. Open it. macOS says it can't check Clearly, because it is signed with its own certificate rather than a paid Apple one. Click Done.
+3. Open System Settings › Privacy & Security, scroll down and click Open Anyway next to Clearly.
+
+You only do this once. Updates install from inside the app and keep Full Disk Access.
+
 ## Build
 
 Requires macOS 14 or later and Xcode with Swift 6.

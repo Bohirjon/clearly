@@ -25,7 +25,7 @@
 	<key>SUEnableAutomaticChecks</key>
 	<true/>
 	<key>SUFeedURL</key>
-	<string>https://example.invalid/appcast.xml</string>
+	<string>https://github.com/Bohirjon/clearly/releases/latest/download/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>REPLACE_WITH_generate_keys_PUBLIC_KEY</string>
 	<key>SUScheduledCheckInterval</key>
