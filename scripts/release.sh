@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Build Clearly signed with a self-signed certificate, then the Sparkle appcast.
-# Usage: scripts/release.sh <version>   (SIGN_IDENTITY defaults to "Clearly Self-Signed")
+# Usage: scripts/release.sh <version>
 #
 # Runs on the author's Mac only, never in CI. One-time setup:
-#   1. Self-signed certificate in the login keychain: Keychain Access >
-#      Certificate Assistant > Create a Certificate. Name "Clearly Self-Signed",
+#   1. Self-signed certificate in the login keychain: Keychain Access ›
+#      Certificate Assistant › Create a Certificate. Name "Clearly Self-Signed",
 #      Identity Type "Self-Signed Root", Certificate Type "Code Signing";
 #      tick "Let me override defaults" and set Validity Period to 3650 days.
 #      Keep this certificate: a new one makes macOS forget Full Disk Access.
@@ -23,9 +23,9 @@ die() { echo "release.sh: $*" >&2; exit 1; }
 [ $# -eq 1 ] || die "usage: scripts/release.sh <version>"
 version=$1
 [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "version must look like 1.2.3, got '$version'"
-identity=${SIGN_IDENTITY:-Clearly Self-Signed}
-security find-certificate -c "$identity" >/dev/null 2>&1 \
-  || die "no certificate named '$identity' in the keychain (see step 1)"
+identity="Clearly Self-Signed"
+security find-identity -p codesigning | grep -q "\"$identity\"" \
+  || die "no code signing identity '$identity' in the keychain (see step 1)"
 
 cd "$(dirname "$0")/.."
 plist_version=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" App/Info.plist)
@@ -47,6 +47,15 @@ xcodebuild archive -scheme Clearly -configuration Release \
   DEVELOPMENT_TEAM=
 
 app=$archive/Products/Applications/Clearly.app
+# Re-sign Sparkle's helpers, inside out (Sparkle's manual signing steps)
+sparkle=$app/Contents/Frameworks/Sparkle.framework
+sign() { codesign -f -s "$identity" -o runtime "$@"; }
+sign "$sparkle/Versions/B/XPCServices/Installer.xpc"
+sign --preserve-metadata=entitlements "$sparkle/Versions/B/XPCServices/Downloader.xpc"
+sign "$sparkle/Versions/B/Autoupdate"
+sign "$sparkle/Versions/B/Updater.app"
+sign "$sparkle"
+sign --preserve-metadata=entitlements "$app"
 codesign --verify --deep --strict "$app"
 
 mkdir -p "$out/appcast"
